@@ -208,6 +208,182 @@ Some function names and `file_2.py` product names carry a chapter number from an
 - `F_FORMAT_BATCH = 15` (paragraph 4825): the most Sections served to the language model in one batch.
 - Readings of the text that follow no written rule, each visible in the code: [627], [707], [787] "of the other N actors" (actors in the round-one model minus one); [1685] "fifty percent" (3 of the 6 salience-maximum scenarios); [1687] the round after the longest alternating run; rounded words ([888], [898], [1299], [1302], [1402], [1684], [2196], [2199], [2415], [4602]); [2150] the 0.05 move away from the initial Condorcet winner; footnote 337 width range .05 to .24.
 
+## Running on Windows
+
+The three files were written and checked on Linux only. The commands elsewhere in this README, such as `PYTHONHASHSEED=0 python file_2.py`, put settings in front of the command. Windows PowerShell and Command Prompt do not accept that form. This section gives commands that Windows accepts. None of them has been tried on a Windows computer; see "What we have not tested" below.
+
+### The short answer
+
+Use WSL (Windows Subsystem for Linux), the Linux environment that Microsoft provides as part of Windows 10 and 11. Inside WSL the commands in this README work in the form they are written, and the code runs on Linux, the system it was checked on.
+
+Running directly on Windows should also be possible, with one exception: the `appj_perturb` stage of `file_2.py` stops with an error unless it is given `--procs 1`. The commands below take care of that.
+
+Two things to plan for either way:
+
+- **Memory.** `file_1.py` used about 8.3 GB at its peak on our Linux computer. A computer with 16 GB or more is advisable.
+- **Time.** We estimate about 46 hours for a complete run of `file_2.py` with two processes, nearly all of it in the `removals` stage. This is an estimate from smaller runs. Turn off sleep in the Windows power settings first. Stages can also be run one at a time with `--stage`.
+
+### Recommended: WSL
+
+1. Open PowerShell as administrator (right-click, "Run as administrator") and run the command below. Restart if Windows asks. We name Ubuntu 24.04 because it comes with Python 3.12, the version this code uses.
+
+   ```powershell
+   wsl --install -d Ubuntu-24.04
+   ```
+
+2. Open "Ubuntu" from the Start menu and choose a user name and password when asked. Every command from here to step 7 is typed in that Ubuntu window, except the PowerShell commands in step 3.
+
+3. By default WSL may use only half of the computer's memory, which is too little for `file_1.py` on a 16 GB computer. To raise the limit, run these lines in an ordinary PowerShell window. The first line replaces the file `.wslconfig` if you already have one, so in that situation edit the file by hand instead. The second line closes WSL; then open Ubuntu again.
+
+   ```powershell
+   Set-Content "$env:USERPROFILE\.wslconfig" "[wsl2]", "memory=12GB"
+   wsl --shutdown
+   ```
+
+4. Install the Python packages in their own folder:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y python3-venv
+   mkdir -p ~/replication/DATA ~/replication/WORK
+   cd ~/replication
+   python3 --version
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install numpy==2.4.1 pandas==2.3.3 scipy==1.17.0 scikit-learn==1.8.0 statsmodels==0.14.6 pyarrow==24.0.0
+   ```
+
+   The version printed should begin with 3.12.
+
+5. Bring in the code and the data. WSL shows the Windows drive `C:` as `/mnt/c` and `D:` as `/mnt/d`. Replace the example folders with your own and keep the quotation marks.
+
+   ```bash
+   cp "/mnt/c/Users/NAME/Downloads/code/"file_*.py ~/replication/
+   cp -rp "/mnt/c/Users/NAME/Documents/billtext" ~/replication/DATA/
+   ln -s "/mnt/c/Users/NAME/Documents/LobbyView" ~/replication/DATA/lobbyview
+   ```
+
+   The second line copies the bill texts and keeps their file times (`-p`). The third line links the LobbyView export and copies nothing. The linked folder must hold the files under the names listed in Required Sources. Copy the other sources into `~/replication/DATA` with `cp -rp` in the same way.
+
+6. Set `DATA` and `WORK` in all three files with one command, then look at the result:
+
+   ```bash
+   sed -i "s|^DATA = .*|DATA = Path(\"$HOME/replication/DATA\")|; s|^WORK = .*|WORK = Path(\"$HOME/replication/WORK\")|" file_1.py file_2.py file_3.py
+   grep -E "^(DATA|WORK) = " file_1.py file_2.py file_3.py
+   ```
+
+   You should see six lines, each with your own folder in it.
+
+7. Run the files in order. Keep the Ubuntu window open until each one finishes.
+
+   ```bash
+   PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python file_1.py
+   PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python file_2.py
+   PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python file_3.py
+   ```
+
+   In a new Ubuntu window, first run `cd ~/replication` and `source venv/bin/activate`.
+
+The results are in `~/replication/WORK`. To see that folder in File Explorer, run `cd ~/replication/WORK` and then `explorer.exe .` (with the dot) in the Ubuntu window.
+
+### Running directly on Windows
+
+The examples use the folder `C:\replication`, with the three Python files in it and the folders `C:\replication\DATA` and `C:\replication\WORK`.
+
+**1. Install Python 3.12 and the packages.** Install Python 3.12 for Windows from python.org. Then run these lines, which are the same in PowerShell and Command Prompt:
+
+```text
+cd C:\replication
+py -3.12 -m venv venv
+.\venv\Scripts\python.exe -m pip install numpy==2.4.1 pandas==2.3.3 scipy==1.17.0 scikit-learn==1.8.0 statsmodels==0.14.6 pyarrow==24.0.0
+```
+
+If Command Prompt stays on another drive, type `cd /d C:\replication` instead.
+
+**2. Set the two folders.** Open each of the three files in Notepad and change the two lines near the top. Use forward slashes, which Python accepts on Windows. Before:
+
+```python
+DATA = Path("/home/USER/.../DATA")
+WORK = Path("/home/USER/.../WORK")
+```
+
+After:
+
+```python
+DATA = Path("C:/replication/DATA")
+WORK = Path("C:/replication/WORK")
+```
+
+**3. Copy the bill texts and keep their file times.** `robocopy` is part of Windows and keeps the modified time of each file. The command is the same in PowerShell and Command Prompt:
+
+```text
+robocopy "D:\sources\billtext" "C:\replication\DATA\billtext" /E
+```
+
+**4. Link the LobbyView export without copying it.** A junction is a folder that points to another folder on the same computer. It needs no administrator rights. The folder `C:\replication\DATA\lobbyview` must not exist yet.
+
+PowerShell:
+
+```powershell
+New-Item -ItemType Junction -Path "C:\replication\DATA\lobbyview" -Target "D:\sources\LobbyView"
+```
+
+Command Prompt:
+
+```bat
+mklink /J "C:\replication\DATA\lobbyview" "D:\sources\LobbyView"
+```
+
+The linked folder must be on a drive of this computer, not a network drive, and must hold the files under the names listed in Required Sources.
+
+**5. Run the three files.** Settings are typed first, each on its own line, and last until the window is closed. Type them again in every new window. `file_2.py` is run twice: once for every stage except `appj_perturb`, and once for `appj_perturb` with a single process.
+
+PowerShell (the quotation marks around the list of stages are required):
+
+```powershell
+cd C:\replication
+$env:PYTHONDONTWRITEBYTECODE = "1"
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+.\venv\Scripts\python.exe file_1.py
+.\venv\Scripts\python.exe file_2.py --stage "inputs,predictions,removals,stop_reasons,stop_select,stop_runs,stop_summary,ch3_tables,ch3_pairs,ch3_whole_bill,ch3_all_contested,ch5_views,ch5_offers,ch5_stakes,ch7_replay,ch7_scenarios,appj_rereads,appj_jev,appf_common,ch5_onset_capability,ch6_vote_price,ch6_rollcalls,ch6_links,ch6_final_positions,ch6_votes,ch6_stage_frame,ch8_campaign_finance,risk_fixed,proposal_perceived,proposal_views,strategy,own_salience"
+.\venv\Scripts\python.exe file_2.py --stage appj_perturb --procs 1
+.\venv\Scripts\python.exe file_3.py
+```
+
+Command Prompt (put no space before or after the equals signs or at the end of the `set` lines):
+
+```bat
+cd /d C:\replication
+set PYTHONDONTWRITEBYTECODE=1
+set PYTHONHASHSEED=0
+set PYTHONUTF8=1
+.\venv\Scripts\python.exe file_1.py
+.\venv\Scripts\python.exe file_2.py --stage "inputs,predictions,removals,stop_reasons,stop_select,stop_runs,stop_summary,ch3_tables,ch3_pairs,ch3_whole_bill,ch3_all_contested,ch5_views,ch5_offers,ch5_stakes,ch7_replay,ch7_scenarios,appj_rereads,appj_jev,appf_common,ch5_onset_capability,ch6_vote_price,ch6_rollcalls,ch6_links,ch6_final_positions,ch6_votes,ch6_stage_frame,ch8_campaign_finance,risk_fixed,proposal_perceived,proposal_views,strategy,own_salience"
+.\venv\Scripts\python.exe file_2.py --stage appj_perturb --procs 1
+.\venv\Scripts\python.exe file_3.py
+```
+
+Run each line only after the one before it has finished without an error. In PowerShell, put quotation marks around any option that contains a comma, for example `--chapter "3,7"`.
+
+`PYTHONUTF8=1` is needed only on Windows. It makes Python read text files in the UTF-8 encoding, as it does on Linux; bill texts contain characters, such as curly quotation marks and accented letters, that Windows would otherwise misread.
+
+### What is different from Linux
+
+- **Settings.** Linux accepts settings in front of a command. PowerShell uses `$env:NAME = "value"` and Command Prompt uses `set NAME=value`, on lines of their own. `PYTHONHASHSEED` must be set before Python starts.
+- **Parallel work in `file_2.py`.** Several stages divide their work among two processes. On Linux each new process begins with a copy of the data already loaded. On Windows it begins empty and receives only what it is sent or loads itself. `appj_perturb` relies on the Linux behavior and otherwise stops with `KeyError: 'perturb'`. With `--procs 1` it uses no extra process and runs.
+- **Text encoding.** Python 3.12 on Windows does not read text files as UTF-8 unless told to.
+- **Line endings.** Files written on Windows end each line with two characters instead of one. The values are the same, but a byte-by-byte comparison with files made on Linux will show a difference.
+
+### What we have not tested
+
+- Nothing in this section was run on a Windows computer or inside WSL.
+- On Linux, we made `file_2.py` start its processes the way Windows does and ran small samples of every stage that uses more than one process (for `strategy`, its simulation functions on five actor-Section pairs rather than the whole stage). `appj_perturb` failed with two processes and matched the ordinary Linux run with `--procs 1`. All other results matched, apart from recorded running times.
+- The stages that use one process, and `file_1.py` and `file_3.py`, were not part of that test, because how processes start does not affect them.
+- We have not checked whether the last decimal places agree between Windows and Linux. The mathematical libraries differ, and small differences are possible.
+- We have not timed anything on Windows or in WSL. `appj_perturb` will take longer with one process than with two.
+- We have not tested `--download` or `--call-model` of `file_1.py` on Windows. Both are off by default and neither is needed.
+
 ---
 
 This README was co-authored with Claude (Anthropic).
