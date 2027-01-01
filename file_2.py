@@ -161,8 +161,8 @@ def correction(b, unlinked):
     return "sameyears"
 
 
-# USED IN CHAPTER 5 SECTION Capability
-# USED IN APPENDIX C SECTION Capability
+# USED IN CHAPTER 5
+# USED IN APPENDIX C
 def docs_spend(bill_id, windowed):
     fb = _CACHE["filings"]
     fb = fb[fb.bill_id == bill_id]
@@ -175,7 +175,7 @@ def docs_spend(bill_id, windowed):
     return docs, spend
 
 
-# USED IN CHAPTER 5 SECTION Capability
+# USED IN CHAPTER 5
 def capability_table(b):
     docs, spend_all = docs_spend(b, windowed=False)
     clients = sorted(set(spend_all.index))
@@ -194,7 +194,7 @@ def _client_total_spend(congress):
     return _CACHE[key]
 
 
-# USED IN CHAPTER 5 SECTION Salience
+# USED IN CHAPTER 5
 def capability_salience(bill_spend, congress):
     total = _client_total_spend(congress)
     clients = sorted(set(bill_spend.index))
@@ -208,8 +208,8 @@ def capability_salience(bill_spend, congress):
     return pd.DataFrame(rows, columns=["client_name", "bill_spend", "salience"])
 
 
-# USED IN CHAPTER 5 SECTION Salience
-# USED IN APPENDIX C SECTION Salience and effective capability
+# USED IN CHAPTER 5
+# USED IN APPENDIX C, Table C.1, Table C.2
 def c2_salience(bills, P):
     rep = _reports()
     rep = rep.assign(nb=rep.report_uuid.map(P.groupby("report_uuid").size()).fillna(0).astype(np.int64))
@@ -229,8 +229,8 @@ def c2_salience(bills, P):
     return out
 
 
-# USED IN CHAPTER 5 SECTION Salience
-# USED IN APPENDIX C SECTION Salience and effective capability
+# USED IN CHAPTER 5
+# USED IN APPENDIX C, Table C.1, Table C.2
 def salience_measures(b, clients, num_den, how_b, unlinked):
     rep, cli, fil = _reports(), _clients(), _CACHE["filings"]
     if "rc" not in _CACHE:
@@ -267,8 +267,8 @@ def salience_measures(b, clients, num_den, how_b, unlinked):
     return S
 
 
-# USED IN CHAPTER 5 SECTION Capability
-# USED IN APPENDIX C SECTION Capability
+# USED IN CHAPTER 5
+# USED IN APPENDIX C
 def completed_spend(b, cl, unlinked):
     rep, cli, fil = _reports(), _clients(), _CACHE["filings"]
     win = congress_window(b)
@@ -460,7 +460,7 @@ def match_roster_to_fec(roster, wb):
     return pd.DataFrame(out)
 
 
-# USED IN CHAPTER 5 SECTION Campaign Finance and Lobbying Disclosures
+# USED IN CHAPTER 5
 def fec_client_money(bill_id, clients):
     congress = int(bill_id.split("-")[-1])
     suffixes = cycle_suffixes(congress)
@@ -483,8 +483,8 @@ def fec_client_money(bill_id, clients):
     return csv_trip(per_client).set_index("client")["for_amount"]
 
 
-# USED IN CHAPTER 5 SECTION Effective Capability
-# USED IN APPENDIX C SECTION Salience and effective capability
+# USED IN CHAPTER 5
+# USED IN APPENDIX C
 def stake_frames(pos, cs_spend, sal):
     p = pos.copy()
     p["spend"] = cs_spend.reindex(p.client_name).to_numpy()
@@ -501,8 +501,7 @@ def stake_frames(pos, cs_spend, sal):
     return frames
 
 
-# USED IN CHAPTER 5 SECTION Classifying Section Outcomes
-# USED IN CHAPTER 5 SECTION Model Rules
+# USED IN CHAPTER 5
 def main_inputs(log=print):
     t0 = time.time()
     P1 = pd.read_parquet(WORK / "positions.parquet")
@@ -658,9 +657,8 @@ def round_matrices(x, w, s, rng, p_norm, risk=None):
     return eu, p, r, eu1, global_den, den_pair
 
 
-# USED IN CHAPTER 6 SECTION Risk Orientation and Perception in H.R. 3684
-# USED IN CHAPTER 6 SECTION Risk Orientation and Perception Across the Sample
-# USED IN APPENDIX D SECTION Prediction Models
+# USED IN CHAPTER 6
+# USED IN APPENDIX D
 def attributed_eu(D, num, den_pair, s, r, rng, gden):
     sv = np.asarray(s, float); rv = np.asarray(r, float); n = len(sv)
     den = np.full((n, n), gden) if gden is not None else den_pair
@@ -720,9 +718,8 @@ def round_newx_fast(x, w, s, rng, p_norm, risk=None, perceived=False, tally=None
     return new_x, n_off
 
 
-# USED IN CHAPTER 5 SECTION Bargaining in the BDM Model
-# USED IN APPENDIX D SECTION BDM Rounds
-# USED IN APPENDIX D SECTION BDM Stopping Rules
+# USED IN CHAPTER 5
+# USED IN APPENDIX D, Table D.1
 def forecast_fast(actors, *, rule="current", tol=None, consec=2, max_rounds=10,
                   p_norm="global", utility_range=None, risk=None, perceived=False, tally=None):
     _validate(actors)
@@ -790,7 +787,7 @@ CHALLENGE_MAX_ITER = 100
 CHALLENGE_STEP = 0.5
 
 
-# USED IN APPENDIX D SECTION Prediction Models
+# USED IN APPENDIX D
 def m_compromise(f):
     ff = f[f["s"].notna() & np.isfinite(f["s"])]
     den = float((ff["c"] * ff["s"]).sum())
@@ -813,12 +810,12 @@ def weighted_median(x, w):
     return float(xs[np.searchsorted(cum, 0.5 * cum[-1])])
 
 
-# USED IN APPENDIX D SECTION Prediction Models
+# USED IN APPENDIX D
 def m_mean_voter(f):
     return {"point": float(f["x"].mean())}
 
 
-# USED IN APPENDIX D SECTION Prediction Models
+# USED IN APPENDIX D
 def m_weighted_median(f):
     ff = f[f["s"].notna()]
     if not len(ff):
@@ -829,7 +826,7 @@ def m_weighted_median(f):
     return {"point": weighted_median(ff["x"].values, w)}
 
 
-# USED IN APPENDIX D SECTION Prediction Models
+# USED IN APPENDIX D
 def m_prince(f):
     sup, opp, amd = f[f.x > 0.5], f[f.x < 0.5], f[f.x == 0.5]
     m_sup, m_opp, m_amd = group_mass(sup), group_mass(opp), group_mass(amd)
@@ -856,8 +853,8 @@ def butler_eq3(g, P):
     return P * out["S"] + (1 - P) * out["O"]
 
 
-# USED IN CHAPTER 5 SECTION Prediction Models
-# USED IN APPENDIX D SECTION Prediction Models
+# USED IN CHAPTER 5, Table 5.3
+# USED IN APPENDIX D
 def m_butler(f):
     pr = m_prince(f)
     P = pr.get("prob", np.nan)
@@ -865,7 +862,7 @@ def m_butler(f):
         return {"point": np.nan, "reason": "zero total side mass"}
     return {"point": butler_eq3(f, P), "prob": P}
 
-# USED IN APPENDIX D SECTION Prediction Models
+# USED IN APPENDIX D
 def m_nbs(f):
     ff = f[f["s"].notna()]
     if not len(ff):
@@ -975,8 +972,8 @@ def predict_one(task):
     return out
 
 
-# USED IN CHAPTER 5 SECTION Comparing Prediction Models
-# USED IN APPENDIX F SECTION Prediction Sensitivity to Salience
+# USED IN CHAPTER 5
+# USED IN APPENDIX F
 def predict_one_common(task):
     b, s, f, con, target, category = task
     sv, C_STAR = _G["sv"], _G["c_star"]
@@ -1018,8 +1015,9 @@ def predict(tasks, state, procs, fn=predict_one):
     return out
 
 
-# USED IN CHAPTER 7 SECTION Actor-Removal Leverage
-# USED IN APPENDIX I SECTION Leverage and Favorable Outcomes
+# USED IN CHAPTER 7, Table 7.6, Table 7.7, Figure 7.1
+# USED IN CHAPTER 8, Table 8.7
+# USED IN APPENDIX I, Table I.2, Table I.4
 def frames_for(conv, fr, sv, fec, c_star):
     keys = sorted(k for k, (f, c) in fr.items() if c)
     out = {}
@@ -1073,8 +1071,9 @@ def lev_rem(task):
     return conv, b, s, i, r["point"], r["converged"], r["n_rounds"], st
 
 
-# USED IN CHAPTER 7 SECTION Actor-Removal Leverage
-# USED IN APPENDIX I SECTION Leverage and Favorable Outcomes
+# USED IN CHAPTER 7, Table 7.6, Table 7.7, Figure 7.1
+# USED IN CHAPTER 8, Table 8.7
+# USED IN APPENDIX I, Table I.2, Table I.4
 def run_removals(F, wanted, procs, outd, log=print):
     convs = sorted({c for c, *_ in wanted}, key=CONVS.index)
     need = sorted({(c, b, s) for c, b, s, i in wanted}, key=lambda t: -len(F[t[0]][(t[1], t[2])]))
@@ -1104,8 +1103,8 @@ def run_removals(F, wanted, procs, outd, log=print):
 
 
 
-# USED IN CHAPTER 5 SECTION Effective Capability
-# USED IN APPENDIX C SECTION Salience and effective capability
+# USED IN CHAPTER 5
+# USED IN APPENDIX C
 def effective_capability(frames, sv, c_star):
     e = pd.concat([f.assign(bill_id=b, section_key=s, contested=bool(c)) for (b, s), (f, c) in frames.items()], ignore_index=True)
     e["c_norm"] = e["c"] / c_star
@@ -1121,14 +1120,14 @@ def d1_stop_one(task):
     return dict(bill_id=b, section_key=s, contested=True, scs=r["point"], scs_converged=r["converged"], scs_rounds=r["n_rounds"])
 
 
-# USED IN APPENDIX D SECTION BDM Stopping Rules
+# USED IN APPENDIX D, Table D.1
 def d1_stop_reasons(fr, keys, procs):
     with Pool(procs, initializer=_init, initargs=({"FR": fr},)) as pool:
         rows = pool.map(d1_stop_one, keys, chunksize=4)
     return pd.DataFrame(rows).sort_values(["bill_id", "section_key"])
 
 
-# USED IN APPENDIX D SECTION BDM Stopping Rules
+# USED IN APPENDIX D, Table D.1
 def d1_select(fr, p):
     p = p[p.contested].copy()
     p["n_actors"] = [len(fr[(b, s)][0]) for b, s in zip(p.bill_id, p.section_key)]
@@ -1181,7 +1180,7 @@ def d1_run_one(task):
     return rec
 
 
-# USED IN APPENDIX D SECTION BDM Stopping Rules
+# USED IN APPENDIX D, Table D.1
 def d1_runs(fr, sel, rem, out, procs, configs, log=print):
     done = set()
     if out.exists():
@@ -1200,7 +1199,7 @@ def d1_runs(fr, sel, rem, out, procs, configs, log=print):
             fh.write(json.dumps(rec, default=float) + "\n"); fh.flush()
 
 
-# USED IN APPENDIX D SECTION BDM Stopping Rules
+# USED IN APPENDIX D, Table D.1
 def d1_summary(R):
     recs = [json.loads(l) for l in open(R / "pilot_runs.jsonl")]
     df = pd.DataFrame(recs)
@@ -1479,11 +1478,8 @@ def pair_relation_tol(ei, ej, tol=1e-12):
     return "no challenge"
 
 
-# USED IN CHAPTER 3 SECTION Section 80603: Digital-Asset Reporting
-# USED IN CHAPTER 3 SECTION Section 70921: Domestic Sourcing
-# USED IN CHAPTER 3 SECTION Section 60504: Broadband Consumer Labels
-# USED IN CHAPTER 3 SECTION Section 40105: Transmission Siting
-def ch3_section_tables(out=WORK):
+# USED IN CHAPTER 3, Table 3.3, Table 3.4, Table 3.5, Table 3.6, Figure 3.2, Figure 3.3, Figure 3.4, Figure 3.5
+def hr3684_section_tables(out=WORK):
     fr = pb_frames()["frames"]
     sv = pd.read_csv(WORK / "salience_measures.csv", float_precision="round_trip")
     sv = sv[sv.bill_id == HR3684].set_index("client_name")
@@ -1565,19 +1561,16 @@ def conflict_detail(sk):
     return R, P, A.sort_values("x").reset_index(drop=True)
 
 
-# USED IN CHAPTER 3 SECTION Section 80603: Digital-Asset Reporting
-# USED IN CHAPTER 3 SECTION Section 70921: Domestic Sourcing
-# USED IN CHAPTER 3 SECTION Section 60504: Broadband Consumer Labels
-# USED IN CHAPTER 3 SECTION Section 40105: Transmission Siting
-def ch3_section_pairs(out=WORK):
+# USED IN CHAPTER 3, Figure 3.2, Figure 3.3, Figure 3.4, Figure 3.5
+def hr3684_section_pairs(out=WORK):
     for sec in SIX_SECTIONS:
         R, P, A = conflict_detail("SEC_" + sec)
         P.to_csv(out / f"ch3_conflict_pairs_{sec}.csv", index=False)
         A.to_csv(out / f"ch3_conflict_actors_{sec}.csv", index=False)
 
 
-# USED IN CHAPTER 3 SECTION Predicted Conflict among Actors
-def ch3_whole_bill_pairs(out=WORK, sections=None):
+# USED IN CHAPTER 3, Table 3.9, Figure 3.6
+def hr3684_all_pairs(out=WORK, sections=None):
     cols = ["section_key", "contested", "measure", "actor_i", "actor_j", "x_i", "x_j", "s_i", "s_j", "r_i", "r_j", "eu_i_challenges_j", "eu_j_challenges_i",
             "relation", "distance_share_of_range"]
     rows = {"product": [], "spending": []}
@@ -1627,8 +1620,8 @@ def conflict_measures(R):
                 r_min=float(R["r"].min()), r_max=float(R["r"].max()))
 
 
-# USED IN CHAPTER 3 SECTION Predicted Conflict among Actors
-def ch3_conflict_all_contested(out=WORK, sections=None):
+# USED IN CHAPTER 3, Figure 3.6
+def contested_conflict(out=WORK, sections=None):
     rows = []
     for (b, sk), (f, con) in pb_frames()["frames"].items():
         if not con or (sections is not None and (b, sk) not in sections):
@@ -1664,8 +1657,8 @@ def perceived_eu(R, v):
     return eu_v
 
 
-# USED IN CHAPTER 5 SECTION Bargaining in the BDM Model
-def ch5_22309_views(out=WORK, section="SEC_22309", focals=("NORFOLK SOUTHERN CORPORATION", "BRIGHTLINE HOLDINGS LLC")):
+# USED IN CHAPTER 5, Figure 5.5
+def section_22309_views(out=WORK, section="SEC_22309", focals=("NORFOLK SOUTHERN CORPORATION", "BRIGHTLINE HOLDINGS LLC")):
     g, _ = spec_frame(HR3684, section, "mention")
     R = round_one(g)
     allv = []
@@ -1689,8 +1682,8 @@ def ch5_22309_views(out=WORK, section="SEC_22309", focals=("NORFOLK SOUTHERN COR
     return V
 
 
-# USED IN CHAPTER 5 SECTION Bargaining in the BDM Model
-def ch5_22309_offers(out=WORK, section="SEC_22309"):
+# USED IN CHAPTER 5, Table 5.5
+def section_22309_offers(out=WORK, section="SEC_22309"):
     g, _ = spec_frame(HR3684, section, "mention")
     R = round_one(g)
     names = R["names"]
@@ -1708,8 +1701,8 @@ def ch5_22309_offers(out=WORK, section="SEC_22309"):
     return D
 
 
-# USED IN CHAPTER 5 SECTION Accuracy by Bill Category
-def ch5_stakes_sections(out=WORK, sections=None):
+# USED IN CHAPTER 5, Figure 5.8
+def challenge_stakes(out=WORK, sections=None):
     rows = []
     for (b, s) in sorted(pb_frames()["frames"]):
         if sections is not None and (b, s) not in sections:
@@ -1736,9 +1729,8 @@ def actors_and_names(g):
     return actors, {f"a{k}": ff.client_name[k] for k in range(len(ff))}, None
 
 
-# USED IN CHAPTER 6 SECTION Inside the BDM Model on Section 80603
-# USED IN CHAPTER 6 SECTION From Pairwise Offers to Movement
-def ch7_replay(bill=HR3684, sec="SEC_80603", measure="product", out=WORK):
+# USED IN CHAPTER 6, Table 6.2, Figure 6.2
+def hr3684_replay(bill=HR3684, sec="SEC_80603", measure="product", out=WORK):
     g, contested = spec_frame(bill, sec, measure)
     actors, a2client, why = actors_and_names(g)
     ff = g[g["s"].notna()].reset_index(drop=True)
@@ -1886,8 +1878,8 @@ def scen_plan():
     return plan, pd.DataFrame(frames_out), pd.DataFrame(focal_out)
 
 
-# USED IN CHAPTER 6 SECTION Position, Salience, and Capability
-def ch7_scenarios(out=WORK):
+# USED IN CHAPTER 6, Table 6.3, Figure 6.3
+def hr3684_scenarios(out=WORK):
     plan, BF, FOC = scen_plan()
     base_g, x_orig = {}, {}
     for sec in plan["sections"]:
@@ -2111,8 +2103,7 @@ def rounds_one(t):
     return cell, rep, i, [float(mh[min(k, len(mh) - 1)]) for k in ROUND_KS], o["n_rounds"]
 
 
-# USED IN APPENDIX J SECTION Sensitivity to Changes in Model Inputs
-# USED IN APPENDIX J SECTION Bargaining Rounds
+# USED IN APPENDIX J, Table J.5
 def appj_perturbations(out=WORK, reps=3, bdm_reps=3, procs=1, sections=None):
     G = perturb_setup(reps)
     idx = list(range(len(G["keys"]))) if sections is None else [i for i, k in enumerate(G["keys"]) if k in sections]
@@ -2165,7 +2156,7 @@ def predict_alt(f, con, measure):
     return r
 
 
-# USED IN APPENDIX J SECTION Consistency Across Repeated Readings
+# USED IN APPENDIX J
 def appj_reread_predictions(out=WORK, secs=("SEC_80603", "SEC_60504")):
     spend, sal = hr3684_client_inputs()
     pos = pd.read_csv(WORK / f"readings_{HR3684}.csv")
@@ -2186,7 +2177,7 @@ def appj_reread_predictions(out=WORK, secs=("SEC_80603", "SEC_60504")):
     return T
 
 
-# USED IN APPENDIX J SECTION Consistency Across Repeated Readings
+# USED IN APPENDIX J
 def appj_jev_predictions(out=WORK, sections=None):
     spend, sal = hr3684_client_inputs()
     pos = pd.read_csv(WORK / f"readings_{HR3684}.csv")
@@ -2213,9 +2204,9 @@ def appj_jev_predictions(out=WORK, sections=None):
     return res
 
 
-PRODUCTS = {"ch3_tables": ch3_section_tables, "ch3_pairs": ch3_section_pairs, "ch3_whole_bill": ch3_whole_bill_pairs,
-            "ch3_all_contested": ch3_conflict_all_contested, "ch5_views": ch5_22309_views, "ch5_offers": ch5_22309_offers,
-            "ch5_stakes": ch5_stakes_sections, "ch7_replay": ch7_replay, "ch7_scenarios": ch7_scenarios, "appj_perturb": appj_perturbations,
+PRODUCTS = {"hr3684_section_tables": hr3684_section_tables, "hr3684_section_pairs": hr3684_section_pairs, "hr3684_all_pairs": hr3684_all_pairs,
+            "contested_conflict": contested_conflict, "section_22309_views": section_22309_views, "section_22309_offers": section_22309_offers,
+            "challenge_stakes": challenge_stakes, "hr3684_replay": hr3684_replay, "hr3684_scenarios": hr3684_scenarios, "appj_perturb": appj_perturbations,
             "appj_rereads": appj_reread_predictions, "appj_jev": appj_jev_predictions}
 
 
@@ -2341,8 +2332,8 @@ def strategy_engine(tasks, procs=STRAT_PROCS):
     return out
 
 
-# USED IN CHAPTER 6 SECTION When Changing an Actor’s Position May Affect the Outcome
-# USED IN APPENDIX D SECTION Strategic Simulation Procedure
+# USED IN CHAPTER 6, Table 6.5
+# USED IN APPENDIX D, Table D.3
 def strategy_split():
     D = strategy_inputs()
     P = D["pred"].reset_index()
@@ -2420,10 +2411,10 @@ def strategy_levels(dist, b1, b2):
     return pd.Series(np.where(dist.isna(), "undefined", np.where(dist <= b1, "low", np.where(dist <= b2, "mid", "high"))), index=dist.index)
 
 
-# USED IN CHAPTER 6 SECTION When Changing an Actor’s Position May Affect the Outcome
-# USED IN CHAPTER 7 SECTION Recruit an ally when existing support leaves an unfavorable prediction
-# USED IN CHAPTER 8 SECTION Spreading One Side’s Expenditure
-# USED IN APPENDIX D SECTION Strategic Simulation Procedure
+# USED IN CHAPTER 6, Table 6.5
+# USED IN CHAPTER 7, Table 7.3, Table 7.5
+# USED IN CHAPTER 8, Table 8.8
+# USED IN APPENDIX D, Table D.3
 def strategy_pairs():
     split = strategy_split()
     F = strategy_focal_slots().merge(split[["bill_id", "role"]], on="bill_id", how="left", validate="m:1")
@@ -2561,8 +2552,9 @@ def position_menu(fam, pairs, condcol):
     return pd.concat([A, N], ignore_index=True).merge(pairs[STRAT_KEY + [condcol]], on=STRAT_KEY, how="inner")
 
 
-# USED IN CHAPTER 6 SECTION When Changing an Actor’s Position May Affect the Outcome
-# USED IN CHAPTER 9 SECTION Protect a favorable starting position
+# USED IN CHAPTER 6, Table 6.5
+# USED IN CHAPTER 9, Table 9.3
+# USED IN APPENDIX D, Table D.3
 def position_rule_search(fam_rule_generating, pairs):
     el = pairs[(pairs.role == "rule generating") & pairs.eligible]
     PL = position_menu(fam_rule_generating, el, "tercile")
@@ -2570,7 +2562,8 @@ def position_rule_search(fam_rule_generating, pairs):
     return chosen, pd.DataFrame([dict(level=lv, group=STRAT_GROUP_NAMES.get(lv, lv), chosen_action=a) for lv, a in sorted(chosen.items())])
 
 
-# USED IN CHAPTER 6 SECTION When Changing an Actor’s Position May Affect the Outcome
+# USED IN CHAPTER 6, Table 6.5
+# USED IN APPENDIX D, Table D.3
 def position_rule_pairs(fam_rule_validating, pairs, chosen):
     el = pairs[(pairs.role == "rule validating") & pairs.eligible]
     PL = position_menu(fam_rule_validating, el, "level")
@@ -2607,11 +2600,9 @@ def offset_position(x):
     return round(min(1.0, x + 0.01), 2) if x >= 0.5 else round(max(0.0, x - 0.01), 2)
 
 
-# USED IN CHAPTER 7 SECTION Recruit an ally when existing support leaves an unfavorable prediction
-# USED IN CHAPTER 7 SECTION Favor an issue-focused ally over additional spending
-# USED IN CHAPTER 9 SECTION Recruit one closely aligned actor
-# USED IN CHAPTER 9 SECTION Favor an issue-focused ally over increasing expenditure
-# USED IN CHAPTER 9 SECTION Recruiting an Ally and Maintaining Support
+# USED IN CHAPTER 7, Table 7.3, Table 7.5
+# USED IN CHAPTER 9, Table 9.3
+# USED IN APPENDIX D, Table D.3
 def ally_pairs(pairs, procs=STRAT_PROCS):
     opts = [("G_typical_offset", "offset", None), ("G_typical_same", "same", None)] + [(f"G_salience_{int(round(L * 100)):03d}", "level", L) for L in STRAT_SALIENCE_LEVELS]
     rows, tasks, where = [], [], []
@@ -2720,9 +2711,9 @@ def spending_flags(P):
     return P
 
 
-# USED IN CHAPTER 7 SECTION Favor an issue-focused ally over additional spending
-# USED IN CHAPTER 7 SECTION Use a targeted increase rather than a blanket spending escalation
-# USED IN CHAPTER 9 SECTION Lobbying expenditure has decreasing marginal returns in our logarithmic capability measure
+# USED IN CHAPTER 7, Table 7.3, Table 7.5
+# USED IN CHAPTER 9, Table 9.3
+# USED IN APPENDIX D, Table D.3
 def spending_pairs(pairs, procs=STRAT_PROCS):
     D = strategy_inputs()
     rows, tasks, where = [], [], []
@@ -2781,8 +2772,9 @@ def coalition_distinct(M, alloc, focal):
     return False
 
 
-# USED IN CHAPTER 8 SECTION Spreading One Side’s Expenditure
-# USED IN CHAPTER 9 SECTION Equalize existing expenditure across coordinated allies
+# USED IN CHAPTER 8, Table 8.8
+# USED IN CHAPTER 9, Table 9.3
+# USED IN APPENDIX D, Table D.3
 def spread_pairs(pairs, procs=STRAT_PROCS):
     D = strategy_inputs()
     rows, tasks, where = [], [], []
@@ -2813,7 +2805,7 @@ def spread_pairs(pairs, procs=STRAT_PROCS):
     return pd.DataFrame(rows)
 
 
-# USED IN CHAPTER 6 SECTION When Changing an Actor’s Position May Affect the Outcome
+# USED IN CHAPTER 6
 def position_example(long_validating):
     b, s, side = STRAT_EXAMPLE
     return long_validating[(long_validating.bill_id == b) & (long_validating.section_key == s) & (long_validating.focal_side == side)].copy()
@@ -2854,51 +2846,51 @@ def strategy_main(procs=STRAT_PROCS, out=None, log=print, pairs=None):
     log(f"spread and concentrate done; {time.time() - t0:.0f}s")
 
 
-CH6_YEA, CH6_NAY = {1, 2, 3}, {4, 5, 6}
-CH6_CONGRESSES = list(range(104, 119))
-CH6_RW_ALPHA = 0.05
-CH6_RW_DRIFT_MIN_CONGRESSES = 2
-CH6_PASSAGE = ["on passage", "passage of the bill", "on the joint resolution", "joint resolution defeated",
+VOTE_YEA_CODES, VOTE_NAY_CODES = {1, 2, 3}, {4, 5, 6}
+VOTE_CONGRESSES = list(range(104, 119))
+VOTE_UNUSUAL_ALPHA = 0.05
+VOTE_DRIFT_MIN_CONGRESSES = 2
+VOTE_PASSAGE_WORDS = ["on passage", "passage of the bill", "on the joint resolution", "joint resolution defeated",
                "conference report", "overriding the veto", "over the veto", "suspend the rules and pass",
                "concur in senate amendment", "concur in the senate amendment", "concurring in the senate"]
-CH6_CLOTURE = ["cloture", "motion to proceed"]
-CH6_NAMED = ["house_passage", "senate_passage", "senate_cloture", "house_concur_senate_amdt", "senate_concur", "conference"]
-CH6_BILL_TITLE_PREFIXES = ("a bill", "an act", "a joint resolution", "an original bill")
-CH6_AMENDMENT_DESC_PREFIXES = ("in the nature of a substitute", "to provide a substitute", "to provide a complete substitute",
+VOTE_CLOTURE_WORDS = ["cloture", "motion to proceed"]
+VOTE_NAMED_STAGES = ["house_passage", "senate_passage", "senate_cloture", "house_concur_senate_amdt", "senate_concur", "conference"]
+VOTE_BILL_TITLE_PREFIXES = ("a bill", "an act", "a joint resolution", "an original bill")
+VOTE_AMENDMENT_PREFIXES = ("in the nature of a substitute", "to provide a substitute", "to provide a complete substitute",
                                "to improve the bill", "to ", "no statement of purpose")
-CH6_COMPANION = {"s1-108": [("House", 667), ("Senate", 459)]}
-CH6_CLUSTER = {"hr1-108": "hr1-108+s1-108", "s1-108": "hr1-108+s1-108"}
+VOTE_COMPANION_ROLLCALLS = {"s1-108": [("House", 667), ("Senate", 459)]}
+VOTE_BILL_CLUSTERS = {"hr1-108": "hr1-108+s1-108", "s1-108": "hr1-108+s1-108"}
 
 
-def ch6_sample_bills():
+def vote_sample_bills():
     return sorted(pd.read_csv(WORK / "link_rules.csv").bill_id)
 
 
-def ch6_categories():
+def vote_bill_categories():
     return pd.read_csv(WORK / "bill_list.csv").drop_duplicates("bill_id").set_index("bill_id").category
 
 
-def ch6_frozen_beta():
+def vote_frozen_beta():
     v = pd.read_csv(WORK / "vote_model_comparison.csv").set_index("variant").loc["V2_nominate_party"]
     return np.array([float(v.coef_x1_nominate), float(v.coef_x2_party)])
 
 
-def ch6_normbill(s):
+def vote_normalize_bill(s):
     return re.sub(r"[^A-Z0-9]", "", str(s).upper())
 
 
-def ch6_vote_type(q):
+def vote_question_type(q):
     ql = str(q).lower()
-    if any(p in ql for p in CH6_PASSAGE):
+    if any(p in ql for p in VOTE_PASSAGE_WORDS):
         return "passage"
-    if any(p in ql for p in CH6_CLOTURE):
+    if any(p in ql for p in VOTE_CLOTURE_WORDS):
         return "cloture"
     if "amendment" in ql:
         return "amendment"
     return "procedural"
 
 
-def ch6_oc_cut(x, y):
+def vote_cutpoint(x, y):
     n = len(y)
     order = np.argsort(x, kind="mergesort")
     xs, ys = np.asarray(x)[order], np.asarray(y)[order]
@@ -2924,11 +2916,11 @@ def ch6_oc_cut(x, y):
     return best, n, cut, pol
 
 
-def ch6_member_tables():
+def vote_member_tables():
     if "ch6_T" in _CACHE:
         return _CACHE["ch6_T"]
     hs = pd.read_csv(DATA / "voteview/HSall_members.csv", low_memory=False)
-    hs1 = hs[hs.congress.isin(CH6_CONGRESSES) & hs.chamber.isin(["House", "Senate"])].copy()
+    hs1 = hs[hs.congress.isin(VOTE_CONGRESSES) & hs.chamber.isin(["House", "Senate"])].copy()
     dim1 = {c: dict(zip(g.icpsr, g.nominate_dim1)) for c, g in hs1.groupby("congress")}
     party = {c: dict(zip(g.icpsr, g.party_code)) for c, g in hs1.groupby("congress")}
     state = {c: dict(zip(g.icpsr, g.state_abbrev)) for c, g in hs1.groupby("congress")}
@@ -2937,10 +2929,10 @@ def ch6_member_tables():
     homog = {}
     for (c, st), g in house.groupby(["congress", "state_abbrev"]):
         homog[(c, st)] = float(g.party_code.value_counts().max() / len(g))
-    homog_fb = {c: float(np.median([v for (cc, _), v in homog.items() if cc == c])) for c in CH6_CONGRESSES}
+    homog_fb = {c: float(np.median([v for (cc, _), v in homog.items() if cc == c])) for c in VOTE_CONGRESSES}
     g = hs.groupby("icpsr")["nokken_poole_dim1"]
     dsd, dn = g.std(), g.count()
-    drift = {i: float(s) for i, s, n in zip(dsd.index, dsd, dn) if n >= CH6_RW_DRIFT_MIN_CONGRESSES and pd.notna(s) and s > 0}
+    drift = {i: float(s) for i, s, n in zip(dsd.index, dsd, dn) if n >= VOTE_DRIFT_MIN_CONGRESSES and pd.notna(s) and s > 0}
     ch_med = {}
     for ch in ["House", "Senate"]:
         ids = set(hs1[hs1.chamber == ch].icpsr)
@@ -2949,7 +2941,7 @@ def ch6_member_tables():
     return _CACHE["ch6_T"]
 
 
-def ch6_vote_loader():
+def vote_loader():
     cache = {}
 
     def vg(cong, ch, rn):
@@ -2966,18 +2958,18 @@ def ch6_vote_loader():
     return vg
 
 
-def ch6_score_rollcall(g, cong, chamber, T):
+def vote_score_rollcall(g, cong, chamber, T):
     from scipy.stats import norm
     d1m, ptm, stm = T["dim1"].get(cong, {}), T["party"].get(cong, {}), T["state"].get(cong, {})
     icpsr = g.icpsr.to_numpy()
-    y = g.cast_code.map(lambda c: 1 if c in CH6_YEA else (0 if c in CH6_NAY else np.nan)).to_numpy()
+    y = g.cast_code.map(lambda c: 1 if c in VOTE_YEA_CODES else (0 if c in VOTE_NAY_CODES else np.nan)).to_numpy()
     d1 = np.array([d1m.get(i, np.nan) for i in icpsr])
     keep = ~(np.isnan(y) | np.isnan(d1))
     icpsr, y, d1 = icpsr[keep], y[keep].astype(int), d1[keep]
     n = len(y)
     if n == 0 or y.sum() == 0 or y.sum() == n:
         return None
-    best, _, cut, pol = ch6_oc_cut(d1, y)
+    best, _, cut, pol = vote_cutpoint(d1, y)
     s = 1.0 if pol == "+" else -1.0
     x1 = s * (d1 - cut)
     pm = np.array([T["pmed"].get((cong, chamber, ptm.get(i)), np.nan) for i in icpsr])
@@ -2990,15 +2982,15 @@ def ch6_score_rollcall(g, cong, chamber, T):
     p_yea_env = norm.cdf(s * z)
     p_actual = np.where(y == 1, p_yea_env, 1 - p_yea_env)
     return {"n": n, "icpsr": icpsr.astype(int), "d1": d1, "party": np.array([ptm.get(i, np.nan) for i in icpsr]), "y": y,
-            "X": np.column_stack([x1, x2, x3]), "rw": p_actual < CH6_RW_ALPHA, "oc_correct": int(best), "cut": cut, "pol": pol}
+            "X": np.column_stack([x1, x2, x3]), "rw": p_actual < VOTE_UNUSUAL_ALPHA, "oc_correct": int(best), "cut": cut, "pol": pol}
 
 
-def ch6_predict(X, beta):
+def vote_probability(X, beta):
     eta = np.clip(np.asarray(X, float) @ beta, -30, 30)
     return 1.0 / (1.0 + np.exp(-eta))
 
 
-def ch6_decisive_rollcall(b):
+def decisive_rollcall(b):
     prefix = "".join(c for c in b.split("-")[0] if not c.isdigit())
     num = "".join(c for c in b.split("-")[0] if c.isdigit())
     congress = int(b.split("-")[-1])
@@ -3013,21 +3005,21 @@ def ch6_decisive_rollcall(b):
     return g.sort_values("dt").iloc[-1], basis
 
 
-# USED IN CHAPTER 5 SECTION Actors Linked to Legislators
-# USED IN APPENDIX E SECTION Actor-Legislator Connections
-def ch6_vote_price(out=WORK):
+# USED IN CHAPTER 5, Table 5.9, Table 5.11, Table 5.12
+# USED IN APPENDIX E, Table E.6
+def decisive_votes(out=WORK):
     import statsmodels.api as sm
     mem = _members()
     rows = []
-    for b in ch6_sample_bills():
+    for b in vote_sample_bills():
         congress = int(b.split("-")[-1])
-        dec, basis = ch6_decisive_rollcall(b)
+        dec, basis = decisive_rollcall(b)
         if dec is None:
             continue
         code = "H" if dec.chamber == "House" else "S"
         v = pd.read_csv(DATA / f"voteview/{code}{congress}_votes.csv", low_memory=False, usecols=["rollnumber", "icpsr", "cast_code"])
         v0 = v[v.rollnumber == dec.rollnumber].copy()
-        v0["yea"] = np.where(v0.cast_code.isin(CH6_YEA), 1.0, np.where(v0.cast_code.isin(CH6_NAY), 0.0, np.nan))
+        v0["yea"] = np.where(v0.cast_code.isin(VOTE_YEA_CODES), 1.0, np.where(v0.cast_code.isin(VOTE_NAY_CODES), 0.0, np.nan))
         v0 = v0.dropna(subset=["yea"])
         mc = mem[(mem.congress == congress)][["icpsr", "bioname", "party_code", "chamber", "nominate_dim1"]].dropna(subset=["nominate_dim1"])
         mc = mc[mc.chamber == dec.chamber]
@@ -3052,7 +3044,7 @@ def ch6_vote_price(out=WORK):
     pd.concat(rows, ignore_index=True).to_csv(out / "ch6_vote_price_schedule.csv", index=False)
 
 
-def ch6_classify(chamber, q, desc, result, vt):
+def vote_classify_stage(chamber, q, desc, result, vt):
     ql, dl = q.lower(), (desc or "").lower().strip()
     if vt in ("passage", "cloture"):
         if "recommit" in ql:
@@ -3073,7 +3065,7 @@ def ch6_classify(chamber, q, desc, result, vt):
         if chamber == "Senate" and "cloture" in ql:
             if "motion to proceed" in ql:
                 det = "cloture_on_motion_to_proceed"
-            elif dl.startswith(CH6_AMENDMENT_DESC_PREFIXES) and not dl.startswith(CH6_BILL_TITLE_PREFIXES):
+            elif dl.startswith(VOTE_AMENDMENT_PREFIXES) and not dl.startswith(VOTE_BILL_TITLE_PREFIXES):
                 det = "cloture_on_amendment_or_substitute"
             else:
                 det = "cloture_on_bill_or_motion"
@@ -3085,52 +3077,52 @@ def ch6_classify(chamber, q, desc, result, vt):
         return "concurrence_supplement", "house_concur_senate_amdt", "concur_or_agree_typed_" + vt, True
     if chamber == "House" and "objections of the president" in ql:
         return "veto_override_supplement", "other", "veto_override", True
-    if chamber == "Senate" and q == "On the Motion" and result == "Motion Agreed to" and dl.startswith(CH6_BILL_TITLE_PREFIXES):
+    if chamber == "Senate" and q == "On the Motion" and result == "Motion Agreed to" and dl.startswith(VOTE_BILL_TITLE_PREFIXES):
         return "senate_motion_candidate", "other", "senate_motion_bill_title_agreed_possible_concurrence", None
     return None, None, None, None
 
 
-def ch6_logloss(y, p):
+def vote_logloss(y, p):
     p = np.clip(p, 1e-12, 1 - 1e-12)
     return float(-np.mean(np.where(y == 1, np.log(p), np.log(1 - p))))
 
 
-# USED IN CHAPTER 5 SECTION Departures from Expected Votes
-# USED IN APPENDIX E SECTION Chamber Support
-def ch6_rollcalls(out=WORK):
-    beta = ch6_frozen_beta()
-    bills = ch6_sample_bills()
-    cat = ch6_categories()
+# USED IN CHAPTER 5, Table 5.11
+# USED IN APPENDIX E, Table E.8
+def stage_rollcalls(out=WORK):
+    beta = vote_frozen_beta()
+    bills = vote_sample_bills()
+    cat = vote_bill_categories()
     ex = pd.DataFrame({"bill_id": bills, "congress": [int(b.split("-")[-1]) for b in bills]})
     ex["category"] = ex.bill_id.map(cat)
-    ex["bn"] = ex.bill_id.str.split("-").str[0].map(ch6_normbill)
+    ex["bn"] = ex.bill_id.str.split("-").str[0].map(vote_normalize_bill)
     rcall = pd.read_csv(DATA / "voteview/HSall_rollcalls.csv", low_memory=False)
     rc = rcall[rcall.congress.between(104, 118) & rcall.bill_number.notna()].copy()
-    rc["bn"] = rc.bill_number.map(ch6_normbill)
+    rc["bn"] = rc.bill_number.map(vote_normalize_bill)
     m = ex.merge(rc, on=["congress", "bn"], how="left")
     m["rollnumber"] = m.rollnumber.astype(int)
-    m["repo_vote_type"] = m.vote_question.map(ch6_vote_type)
+    m["repo_vote_type"] = m.vote_question.map(vote_question_type)
     m["matched_by"] = "bill_number"
-    extra = pd.DataFrame([{"bill_id": b, "chamber": ch, "rollnumber": rn} for b, rr in CH6_COMPANION.items() for ch, rn in rr])
+    extra = pd.DataFrame([{"bill_id": b, "chamber": ch, "rollnumber": rn} for b, rr in VOTE_COMPANION_ROLLCALLS.items() for ch, rn in rr])
     e = extra.merge(ex, on="bill_id").merge(rcall, on=["congress", "chamber", "rollnumber"], how="left")
-    e["bn"] = e.bill_id.str.split("-").str[0].map(ch6_normbill)
-    e["repo_vote_type"] = e.vote_question.map(ch6_vote_type)
+    e["bn"] = e.bill_id.str.split("-").str[0].map(vote_normalize_bill)
+    e["repo_vote_type"] = e.vote_question.map(vote_question_type)
     e["matched_by"] = "companion_vehicle"
     m = pd.concat([m, e[m.columns]], ignore_index=True)
-    cl = [ch6_classify(c, q, d, r, vt) for c, q, d, r, vt in zip(m.chamber, m.vote_question, m.vote_desc.fillna(""), m.vote_result.fillna(""), m.repo_vote_type)]
+    cl = [vote_classify_stage(c, q, d, r, vt) for c, q, d, r, vt in zip(m.chamber, m.vote_question, m.vote_desc.fillna(""), m.vote_result.fillna(""), m.repo_vote_type)]
     m["included_by"] = [c[0] for c in cl]
     m["stage_label"] = [c[1] for c in cl]
     m["stage_detail"] = [c[2] for c in cl]
     m["yea_is_pro_bill"] = [c[3] for c in cl]
     inc = m[m.included_by.notna()].copy()
-    inc["is_named_stage"] = inc.stage_label.isin(CH6_NAMED)
+    inc["is_named_stage"] = inc.stage_label.isin(VOTE_NAMED_STAGES)
     inc = inc.sort_values(["bill_id", "date", "chamber", "rollnumber"]).reset_index(drop=True)
     inc["stage_seq_in_bill"] = inc.groupby("bill_id").cumcount() + 1
     inc["seq_within_bill_stage"] = inc.groupby(["bill_id", "chamber", "stage_label"]).cumcount() + 1
     inc["n_rollcalls_in_bill_stage"] = inc.groupby(["bill_id", "chamber", "stage_label"]).rollnumber.transform("size")
     inc["is_last_in_bill_chamber_stage"] = inc.seq_within_bill_stage == inc.n_rollcalls_in_bill_stage
-    T = ch6_member_tables()
-    vg = ch6_vote_loader()
+    T = vote_member_tables()
+    vg = vote_loader()
     rows, rc_rows = [], []
     for r in inc.itertuples():
         g = vg(int(r.congress), r.chamber, int(r.rollnumber))
@@ -3143,19 +3135,19 @@ def ch6_rollcalls(out=WORK):
                 "is_last_in_bill_chamber_stage": bool(r.is_last_in_bill_chamber_stage)}
         rc_extra = {"yea_count_voteview": int(r.yea_count), "nay_count_voteview": int(r.nay_count),
                     "yea_share_voteview": float(r.yea_count / (r.yea_count + r.nay_count)) if (r.yea_count + r.nay_count) else np.nan}
-        sc = ch6_score_rollcall(g, int(r.congress), r.chamber, T) if g is not None else None
+        sc = vote_score_rollcall(g, int(r.congress), r.chamber, T) if g is not None else None
         if sc is None:
             rc_rows.append({**base, **rc_extra, "scored": False, "n_scored": 0})
             continue
         y = sc["y"]
-        p = ch6_predict(sc["X"][:, [0, 1]], beta)
+        p = vote_probability(sc["X"][:, [0, 1]], beta)
         rows.append(pd.DataFrame({**base, "icpsr": sc["icpsr"], "party_code": sc["party"], "nominate_dim1": sc["d1"], "yea": y.astype(int),
                                   "p_hat": p, "x1_signed_distance": sc["X"][:, 0], "x2_party_signed_distance": sc["X"][:, 1],
                                   "rw_beyond_drift": sc["rw"].astype(bool), "cutpoint": sc["cut"], "polarity": sc["pol"]}))
         pred = (p >= 0.5).astype(int)
         rc_rows.append({**base, **rc_extra, "scored": True, "n_scored": int(sc["n"]), "n_yea_scored": int(y.sum()),
                         "yea_share_scored": float(y.mean()), "mean_p_hat": float(p.mean()), "baseline_residual": float(y.mean() - p.mean()),
-                        "accuracy": float((pred == y).mean()), "log_loss": ch6_logloss(y, p), "brier": float(np.mean((p - y) ** 2)),
+                        "accuracy": float((pred == y).mean()), "log_loss": vote_logloss(y, p), "brier": float(np.mean((p - y) ** 2)),
                         "oc_correct_share": float(sc["oc_correct"] / sc["n"]), "cutpoint": sc["cut"], "polarity": sc["pol"],
                         "share_rw_beyond_drift": float(sc["rw"].mean()), "n_misclassified": int((pred != y).sum()),
                         "n_misclassified_beyond_drift": int(((pred != y) & sc["rw"]).sum())})
@@ -3163,17 +3155,17 @@ def ch6_rollcalls(out=WORK):
     mv.to_parquet(out / "ch6_member_vote_probabilities.parquet", index=False)
     pd.DataFrame(rc_rows).sort_values(["bill_id", "vote_date", "chamber", "rollnumber"]).reset_index(drop=True).to_csv(out / "ch6_stage_rollcalls.csv", index=False)
 
-CH6_LINK_FOR_TYPES = ["24K", "24E"]
-CH6_LINK_FAMILY = "name_variant_same_org"
-CH6_LINK_TRUE = {"true", "1", "t", "yes", "y"}
-CH6_LINK_CHAIN_COLS = ["cycle_file", "SUB_ID", "CMTE_ID", "CAND_ID", "TRANSACTION_TP", "TRANSACTION_DT", "amt"]
+LINK_FOR_TYPES = ["24K", "24E"]
+LINK_NAME_VARIANT_FAMILY = "name_variant_same_org"
+LINK_TRUE_VALUES = {"true", "1", "t", "yes", "y"}
+LINK_CHAIN_COLS = ["cycle_file", "SUB_ID", "CMTE_ID", "CAND_ID", "TRANSACTION_TP", "TRANSACTION_DT", "amt"]
 
 
-def ch6_truthy(s):
-    return s.astype(str).str.strip().str.lower().isin(CH6_LINK_TRUE)
+def link_truthy(s):
+    return s.astype(str).str.strip().str.lower().isin(LINK_TRUE_VALUES)
 
 
-def ch6_norm_cycle(x):
+def link_normalize_cycle(x):
     s = str(x).strip()
     m = re.search(r"(?:pas2|cm|weball)(\d{2})(?:\.zip)?$", s)
     if m:
@@ -3187,11 +3179,11 @@ def ch6_norm_cycle(x):
     raise ValueError(f"unrecognised cycle_file label {x!r}")
 
 
-def ch6_cycle_year(s):
+def link_cycle_year(s):
     return 2000 + int(s) if int(s) < 50 else 1900 + int(s)
 
 
-def ch6_year_of(v):
+def link_year_of(v):
     v = str(v).strip()
     if v == "" or v.lower() in ("nan", "none", "open"):
         return None
@@ -3199,37 +3191,37 @@ def ch6_year_of(v):
     if m:
         return int(m.group(1))
     try:
-        return ch6_cycle_year(ch6_norm_cycle(v))
+        return link_cycle_year(link_normalize_cycle(v))
     except ValueError:
         return "UNPARSED"
 
 
-def ch6_raw_cycle(s):
+def link_raw_cycle(s):
     key = ("ch6_raw", s)
     if key not in _CACHE:
         parts = []
         for ch in pd.read_csv(DATA / f"fec/pas2{s}.zip", sep="|", header=None, names=PAS2_COLS, compression="zip", dtype=str,
                               keep_default_na=False, chunksize=250_000, usecols=["CMTE_ID", "TRANSACTION_TP", "TRANSACTION_DT", "TRANSACTION_AMT", "CAND_ID", "SUB_ID"]):
-            ch = ch[ch.TRANSACTION_TP.isin(CH6_LINK_FOR_TYPES)]
+            ch = ch[ch.TRANSACTION_TP.isin(LINK_FOR_TYPES)]
             ch = ch.assign(amt=pd.to_numeric(ch.TRANSACTION_AMT, errors="coerce").astype(float))
             ch = ch[ch.amt > 0]
             ch.insert(0, "cycle_file", s)
-            parts.append(ch[CH6_LINK_CHAIN_COLS])
+            parts.append(ch[LINK_CHAIN_COLS])
         _CACHE[key] = pd.concat(parts, ignore_index=True)
     return _CACHE[key]
 
 
-def ch6_link_inputs():
+def link_inputs():
     X = pd.read_csv(DATA / "ch6_identity/actor_crosswalk.csv", dtype=str, keep_default_na=False,
                     usecols=["CMTE_ID", "cycle_file", "valid_from", "valid_to", "actor_name", "identity_class", "review_status", "adjudication_method", "unresolved_family"])
     X["bill_id"] = ""
-    X["cyc"] = X.cycle_file.map(ch6_norm_cycle)
+    X["cyc"] = X.cycle_file.map(link_normalize_cycle)
     X["identity_class"] = X.identity_class.str.strip().str.lower()
     X["review_status"] = X.review_status.str.strip()
     X["unresolved_family"] = X.unresolved_family.str.strip()
-    yf, yt = X.valid_from.map(ch6_year_of), X.valid_to.map(ch6_year_of)
+    yf, yt = X.valid_from.map(link_year_of), X.valid_to.map(link_year_of)
     unp = (yf == "UNPARSED") | (yt == "UNPARSED")
-    cy = X.cyc.map(ch6_cycle_year)
+    cy = X.cyc.map(link_cycle_year)
     lo = yf.where(~unp & yf.notna(), -10**9).astype(float)
     hi = yt.where(~unp & yt.notna(), 10**9).astype(float)
     X["valid_own_cycle"] = unp | ((cy >= lo) & (cy - 1 <= hi))
@@ -3247,25 +3239,25 @@ def ch6_link_inputs():
     RX = pd.read_csv(DATA / "ch6_recipient/recipient_crosswalk.csv", dtype=str, keep_default_na=False,
                      usecols=["CAND_ID", "cycle_file", "icpsr_verified", "bioname", "correction_type"])
     RX["bill_id"] = ""
-    RX["cyc"] = RX.cycle_file.map(ch6_norm_cycle)
+    RX["cyc"] = RX.cycle_file.map(link_normalize_cycle)
     RX["icpsr_v"] = pd.to_numeric(RX.icpsr_verified, errors="coerce")
     blank = RX.icpsr_v.isna()
     RX["rstatus"] = np.where(~blank, "VERIFIED", np.where(RX.correction_type.str.strip().isin(["", "none"]), "UNRESOLVED", "VERIFIED_NONMEMBER"))
     Tf = pd.read_csv(DATA / "ch6_recipient/transaction_flags.csv.gz", dtype=str, keep_default_na=False,
                      usecols=["cycle_file", "SUB_ID", "flag_T1_repeat_itemization", "keep_in_group", "flag_memo_duplicate_of_counted"])
-    Tf["cyc"] = Tf.cycle_file.map(ch6_norm_cycle)
-    t1 = ch6_truthy(Tf.flag_T1_repeat_itemization)
+    Tf["cyc"] = Tf.cycle_file.map(link_normalize_cycle)
+    t1 = link_truthy(Tf.flag_T1_repeat_itemization)
     kig = Tf.keep_in_group.astype(str).str.strip()
-    if kig.str.lower().isin(CH6_LINK_TRUE | {"false", "0", "f", "no", "n", ""}).all():
-        kept = ch6_truthy(kig)
+    if kig.str.lower().isin(LINK_TRUE_VALUES | {"false", "0", "f", "no", "n", ""}).all():
+        kept = link_truthy(kig)
     else:
         kept = (kig == Tf.SUB_ID.astype(str).str.strip()) | (kig == "")
-    drop = (t1 & ~kept) | ch6_truthy(Tf.flag_memo_duplicate_of_counted)
+    drop = (t1 & ~kept) | link_truthy(Tf.flag_memo_duplicate_of_counted)
     txd = pd.MultiIndex.from_arrays([Tf.loc[drop, "cyc"], Tf.loc[drop, "SUB_ID"]])
     D = pd.read_csv(DATA / "ch6_recipient/transaction_flags_bill_dependent.csv", dtype=str, keep_default_na=False)
-    D["cyc"] = D.cycle_file.map(ch6_norm_cycle)
-    memo = ch6_truthy(D.flag_memo_duplicate_of_counted)
-    t1b = ch6_truthy(D.flag_T1_repeat_itemization)
+    D["cyc"] = D.cycle_file.map(link_normalize_cycle)
+    memo = link_truthy(D.flag_memo_duplicate_of_counted)
+    t1b = link_truthy(D.flag_T1_repeat_itemization)
     if "keep_in_group" in D:
         t1b = t1b & (D.keep_in_group.astype(str).str.strip() != D.SUB_ID.astype(str).str.strip()) & (D.keep_in_group.astype(str).str.strip() != "")
     dd = D[memo | t1b]
@@ -3274,7 +3266,7 @@ def ch6_link_inputs():
     return {"XW": X, "ROS": ros, "POS": pos, "POS_ROSTER": pos_roster, "RX": RX, "TXD": txd, "TXD_BILL": txd_bill, "V": vdate}
 
 
-def ch6_attribute(keys, X, roster_actors, bill_id, count_families=()):
+def link_attribute(keys, X, roster_actors, bill_id, count_families=()):
     k = keys[["CMTE_ID", "cycle_file"]].drop_duplicates().rename(columns={"cycle_file": "cyc"})
     Xk = X[X.valid_own_cycle].merge(k, on=["CMTE_ID", "cyc"], how="inner")
     Xk = Xk[(Xk.bill_id == "") | (Xk.bill_id == bill_id)]
@@ -3298,7 +3290,7 @@ def ch6_attribute(keys, X, roster_actors, bill_id, count_families=()):
     return out.rename(columns={"cyc": "cycle_file"})[["CMTE_ID", "cycle_file", "actor"]]
 
 
-def ch6_rmap_corrected(b, sfx, office, roster_icpsr, roster_bioname, cands, RX, rm_def):
+def link_recipient_map(b, sfx, office, roster_icpsr, roster_bioname, cands, RX, rm_def):
     rx = RX[RX.cyc.isin(sfx) & ((RX.bill_id == "") | (RX.bill_id == b))].copy()
     rx["office_ok"] = rx.CAND_ID.str[:1] == (office or "?")
     rx["on_roster"] = rx.icpsr_v.isin(roster_icpsr)
@@ -3319,7 +3311,7 @@ def ch6_rmap_corrected(b, sfx, office, roster_icpsr, roster_bioname, cands, RX, 
     return out
 
 
-def ch6_bill_chain(b, inp, pos):
+def link_bill_chain(b, inp, pos):
     congress = int(b.rsplit("-", 1)[1])
     sfx = cycle_suffixes(congress)
     roster = decisive_roster(b)
@@ -3338,15 +3330,15 @@ def ch6_bill_chain(b, inp, pos):
         rm_def = pd.concat([mm.assign(cycle_file=s) for s in sfx], ignore_index=True)
     else:
         rm_def = pd.DataFrame(columns=["CAND_ID", "cycle_file", "icpsr", "bioname", "mult"])
-    rm_cor = ch6_rmap_corrected(b, sfx, office, roster_icpsr, roster_bioname, cands, inp["RX"], rm_def)
+    rm_cor = link_recipient_map(b, sfx, office, roster_icpsr, roster_bioname, cands, inp["RX"], rm_def)
     cid = set(cands.CAND_ID) | set(rm_cor.CAND_ID)
-    parts = [ch6_raw_cycle(s) for s in sfx]
+    parts = [link_raw_cycle(s) for s in sfx]
     parts = [r[r.CAND_ID.isin(cid)] for r in parts]
-    ch = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=CH6_LINK_CHAIN_COLS)
+    ch = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=LINK_CHAIN_COLS)
     ch["dt"] = pd.to_datetime(ch.TRANSACTION_DT, format="%m%d%Y", errors="coerce")
     X = inp["XW"]
-    nv_drop = ((X.identity_class == "unresolved") & (X.unresolved_family == CH6_LINK_FAMILY) & ~X.actor_name.isin(pos.get(b, set())))
-    att = ch6_attribute(ch, X[~nv_drop], inp["ROS"].get(b, set()), b, (CH6_LINK_FAMILY,))
+    nv_drop = ((X.identity_class == "unresolved") & (X.unresolved_family == LINK_NAME_VARIANT_FAMILY) & ~X.actor_name.isin(pos.get(b, set())))
+    att = link_attribute(ch, X[~nv_drop], inp["ROS"].get(b, set()), b, (LINK_NAME_VARIANT_FAMILY,))
     ch = ch.merge(att.rename(columns={"actor": "a_nv"}), on=["CMTE_ID", "cycle_file"], how="left")
     mi = pd.MultiIndex.from_arrays([ch.cycle_file, ch.SUB_ID])
     drop = mi.isin(inp["TXD"])
@@ -3356,7 +3348,7 @@ def ch6_bill_chain(b, inp, pos):
     return {"ch": ch, "m": m, "rm_cor": rm_cor, "wb": wb, "congress": congress}
 
 
-def ch6_link_rows(c, rm):
+def link_rows(c, rm):
     ch, m = c["ch"], c["m"]
     L = ch.loc[m, ["cycle_file", "SUB_ID", "CMTE_ID", "CAND_ID", "TRANSACTION_TP", "amt", "dt"]].copy()
     L["actor"] = ch.a_nv.to_numpy()[m]
@@ -3365,13 +3357,13 @@ def ch6_link_rows(c, rm):
     return L
 
 
-def ch6_bill_links(b, inp):
+def link_bill_pairs(b, inp):
     V = inp["V"].get(b)
-    c = ch6_bill_chain(b, inp, inp["POS"]) if V is not None else None
+    c = link_bill_chain(b, inp, inp["POS"]) if V is not None else None
     if c is None:
         return None
     V = pd.Timestamp(V)
-    L = ch6_link_rows(c, c["rm_cor"])
+    L = link_rows(c, c["rm_cor"])
     cols = ["bill_id", "client", "icpsr", "pre_vote", "post_vote", "undated"]
     if not len(L):
         return pd.DataFrame(columns=cols)
@@ -3386,24 +3378,24 @@ def ch6_bill_links(b, inp):
     return g[cols]
 
 
-# USED IN CHAPTER 5 SECTION Actors Linked to Legislators
-# USED IN APPENDIX E SECTION Actor-Legislator Connections
-def ch6_links(out=WORK):
-    inp = ch6_link_inputs()
-    bills = sorted(ch6_sample_bills(), key=lambda b: (int(b.rsplit("-", 1)[1]), b))
+# USED IN CHAPTER 5, Table 5.9, Table 5.11, Table 5.12
+# USED IN APPENDIX E, Table E.6
+def contribution_links(out=WORK):
+    inp = link_inputs()
+    bills = sorted(vote_sample_bills(), key=lambda b: (int(b.rsplit("-", 1)[1]), b))
     rows, keep = [], set()
     for b in bills:
         sfx = set(cycle_suffixes(int(b.rsplit("-", 1)[1])))
         for k in [k for k in _CACHE if isinstance(k, tuple) and k[0] == "ch6_raw" and k[1] not in sfx]:
             del _CACHE[k]
-        f1 = ch6_bill_links(b, inp)
+        f1 = link_bill_pairs(b, inp)
         if f1 is not None and len(f1):
             rows.append(f1)
     F = pd.concat(rows, ignore_index=True).sort_values(["bill_id", "client", "icpsr"], kind="mergesort")
     F[["client", "icpsr", "pre_vote", "post_vote", "undated", "bill_id"]].to_csv(out / "ch6_client_member_pairs.csv", index=False)
 
 
-def ch6_final_one(task):
+def bdm_final_one(task):
     b, s, f, con, sal, c_star = task
     g = f.copy(); g["c"] = f["c"] / c_star; g["s"] = np.array([sal.get((b, n), np.nan) for n in f.client_name], float)
     o = run_frame_fast(g, **POL)
@@ -3418,9 +3410,9 @@ def ch6_final_one(task):
                          "contested": bool(con), "stop_reason": str(o["converged"]), "n_rounds": int(o["n_rounds"])})
 
 
-# USED IN CHAPTER 5 SECTION Actors Linked to Legislators
-# USED IN APPENDIX E SECTION Actor-Legislator Connections
-def ch6_final_positions(out=WORK, procs=2):
+# USED IN CHAPTER 5, Table 5.9, Table 5.11, Table 5.12
+# USED IN APPENDIX E, Table E.6
+def bdm_final_positions(out=WORK, procs=2):
     d = pickle.load(open(WORK / "frames_actor_C2_final.pkl", "rb"))
     frames = d["frames"]
     sv = pd.read_csv(WORK / "salience_measures.csv").set_index(["bill_id", "client_name"])
@@ -3431,48 +3423,48 @@ def ch6_final_positions(out=WORK, procs=2):
         salb.setdefault(k[0], {})[k] = v
     tasks = [(b, s, f, con, salb.get(b, {}), c_star) for (b, s), (f, con) in frames.items()]
     with Pool(procs) as pool:
-        res = pool.map(ch6_final_one, tasks, chunksize=8)
+        res = pool.map(bdm_final_one, tasks, chunksize=8)
     pd.concat(res, ignore_index=True).to_parquet(out / "ch6_final_positions.parquet", index=False)
 
-CH6_SEED_FOLDS, CH6_K_FOLDS = 20260930, 5
-CH6_SIDE_TOL = 1e-12
+VOTE_FOLD_SEED, VOTE_FOLD_COUNT = 20260930, 5
+VOTE_SIDE_TOLERANCE = 1e-12
 
 
-def ch6_wmean(v, w):
+def vote_weighted_mean(v, w):
     m = np.isfinite(v) & np.isfinite(w) & (w > 0)
     return float(np.sum(v[m] * w[m]) / np.sum(w[m])) if m.any() else np.nan
 
 
-# USED IN CHAPTER 5 SECTION Actors Linked to Legislators
-# USED IN APPENDIX E SECTION Actor-Legislator Connections
-def ch6_votes(out=WORK):
-    beta = ch6_frozen_beta()
+# USED IN CHAPTER 5, Table 5.9, Table 5.11, Table 5.12
+# USED IN APPENDIX E, Table E.6
+def vote_table(out=WORK):
+    beta = vote_frozen_beta()
     d = pickle.load(open(WORK / "frames_actor_C2_final.pkl", "rb"))
     frames = d["frames"]
     frame_bills = {b for b, _ in frames}
-    T = ch6_member_tables()
-    vg = ch6_vote_loader()
+    T = vote_member_tables()
+    vg = vote_loader()
     rows = []
-    for b in ch6_sample_bills():
+    for b in vote_sample_bills():
         if b not in frame_bills:
             continue
         cong = int(b.split("-")[-1])
-        dec, basis = ch6_decisive_rollcall(b)
-        sc = ch6_score_rollcall(vg(cong, dec.chamber, int(dec.rollnumber)), cong, dec.chamber, T)
+        dec, basis = decisive_rollcall(b)
+        sc = vote_score_rollcall(vg(cong, dec.chamber, int(dec.rollnumber)), cong, dec.chamber, T)
         rows.append(pd.DataFrame({"bill_id": b, "congress": cong, "chamber": dec.chamber, "rollnumber": int(dec.rollnumber),
                                   "vote_date": str(dec.date), "vote_question": dec.vote_question, "selector_basis": basis,
                                   "icpsr": sc["icpsr"], "party_code": sc["party"], "nominate_dim1": sc["d1"], "yea": sc["y"].astype(int),
-                                  "p_R": ch6_predict(sc["X"][:, [0, 1]], beta), "x1_signed_distance": sc["X"][:, 0],
+                                  "p_R": vote_probability(sc["X"][:, [0, 1]], beta), "x1_signed_distance": sc["X"][:, 0],
                                   "x2_party_signed_distance": sc["X"][:, 1], "rw_beyond_drift": sc["rw"].astype(bool),
                                   "cutpoint": sc["cut"], "polarity": sc["pol"]}))
     D = pd.concat(rows, ignore_index=True)
     D["vote_date"] = pd.to_datetime(D.vote_date)
-    D["cluster_id"] = D.bill_id.map(lambda b: CH6_CLUSTER.get(b, b))
+    D["cluster_id"] = D.bill_id.map(lambda b: VOTE_BILL_CLUSTERS.get(b, b))
     D = D.sort_values(["vote_date", "bill_id", "icpsr"], kind="mergesort").reset_index(drop=True)
     D["row_id"] = np.arange(len(D))
     cl = np.array(sorted(D.cluster_id.unique()))
-    perm = np.random.default_rng(CH6_SEED_FOLDS).permutation(len(cl))
-    fold_of = {cl[j]: (i % CH6_K_FOLDS) for i, j in enumerate(perm)}
+    perm = np.random.default_rng(VOTE_FOLD_SEED).permutation(len(cl))
+    fold_of = {cl[j]: (i % VOTE_FOLD_COUNT) for i, j in enumerate(perm)}
     D["fold"] = D.cluster_id.map(fold_of).astype(int)
     A = pd.concat([pd.DataFrame({"bill_id": b, "section_key": s, "client_name": f.client_name.to_numpy(), "x": f.x.to_numpy(float),
                                  "c": f.c.to_numpy(float), "spend": f.spend.to_numpy(float)}) for (b, s), (f, con) in frames.items()], ignore_index=True)
@@ -3486,7 +3478,7 @@ def ch6_votes(out=WORK):
     AB["w"] = (AB.c / c_star) * AB.s_P
     AB["stance"] = AB.pos_mean - 0.5
     AB["stance_final"] = AB.pos_final_mean - 0.5
-    AB["side"] = np.where(AB.stance > CH6_SIDE_TOL, 1, np.where(AB.stance < -CH6_SIDE_TOL, -1, 0))
+    AB["side"] = np.where(AB.stance > VOTE_SIDE_TOLERANCE, 1, np.where(AB.stance < -VOTE_SIDE_TOLERANCE, -1, 0))
     CF = pd.read_csv(WORK / "ch6_client_member_pairs.csv")
     CF["icpsr"] = CF.icpsr.astype(int)
     CF = CF[CF.bill_id.isin(set(D.bill_id))]
@@ -3504,8 +3496,8 @@ def ch6_votes(out=WORK):
         st, sf = g.stance.to_numpy(float), g.stance_final.to_numpy(float)
         side = g.side.to_numpy(float)
         cu = float(np.mean(st))
-        cw, cb = ch6_wmean(st, w), ch6_wmean(sf, w)
-        lc.append({"bill_id": b, "icpsr": int(i), "n_tied": int(len(g)), "linked_dollars": float(dol.sum()), "CU": cu, "CD": ch6_wmean(st, dol),
+        cw, cb = vote_weighted_mean(st, w), vote_weighted_mean(sf, w)
+        lc.append({"bill_id": b, "icpsr": int(i), "n_tied": int(len(g)), "linked_dollars": float(dol.sum()), "CU": cu, "CD": vote_weighted_mean(st, dol),
                    "CW": cw if np.isfinite(cw) else cu, "CB": cb if np.isfinite(cb) else cu,
                    "CF_raw": float(np.sum(side * dol)), "L_raw": float(np.sum(side * g.spend.to_numpy(float))),
                    "P3S": float(np.mean(st)), "P3L": float(np.mean(sf)),
@@ -3522,21 +3514,21 @@ def ch6_votes(out=WORK):
             "cutpoint", "polarity", "T", "n_tied", "linked_dollars", "CU", "CD", "CW", "CB", "CF_raw", "L_raw", "P3S", "P3L", "n_support", "n_oppose"]
     D[cols].to_parquet(out / "ch6_vote_table.parquet", index=False)
 
-CH6_STATIC = ["wmed_mean", "wmean_mean", "share_contested", "log_actors", "log_spend"]
-CH6_BARGAIN = ["bdm_mean", "bdm_share_supporter", "bdm_margin", "lev_max_mean", "bdm_wm_agree"]
-CH6_STAGE_CLUSTER = {"s1-108": "hr1-108|s1-108", "hr1-108": "hr1-108|s1-108"}
+STAGE_STATIC_COLS = ["wmed_mean", "wmean_mean", "share_contested", "log_actors", "log_spend"]
+STAGE_BARGAINING_COLS = ["bdm_mean", "bdm_share_supporter", "bdm_margin", "lev_max_mean", "bdm_wm_agree"]
+STAGE_BILL_CLUSTERS = {"s1-108": "hr1-108|s1-108", "hr1-108": "hr1-108|s1-108"}
 
 
-def ch6_band(v):
+def vote_outcome_band(v):
     if pd.isna(v):
         return None
     return "supporter" if v > 0.55 else ("opponent" if v < 0.45 else "neutral")
 
 
-# USED IN APPENDIX E SECTION Chamber Support
-def ch6_stage_frame(out=WORK):
-    cat = ch6_categories()
-    bills = pd.DataFrame({"bill_id": ch6_sample_bills()})
+# USED IN APPENDIX E, Table E.8
+def stage_votes(out=WORK):
+    cat = vote_bill_categories()
+    bills = pd.DataFrame({"bill_id": vote_sample_bills()})
     bills["category"] = bills.bill_id.map(cat)
     d = pickle.load(open(WORK / "frames_actor_C2_final.pkl", "rb"))
     ar = pd.concat([pd.DataFrame({"bill_id": b, "client_name": f.client_name.values, "spend": f.spend.values})
@@ -3549,8 +3541,8 @@ def ch6_stage_frame(out=WORK):
     for spec, pf, rf in (("primary_product", "predictions_actor_product_newstop_final.csv", "removal_records_salP_newstop.csv"),
                          ("mention_twin", "predictions_actor_mention_newstop_final.csv", "removal_records_record_newstop.csv")):
         p = pd.read_csv(WORK / pf)
-        p["bdm_band"] = p.scs.map(ch6_band)
-        p["wm_band"] = p.weighted_median.map(ch6_band)
+        p["bdm_band"] = p.scs.map(vote_outcome_band)
+        p["wm_band"] = p.weighted_median.map(vote_outcome_band)
         p["bdm_margin_sec"] = (p.scs - 0.5).abs()
         dfd = p[p.scs.notna()]
         a = p.groupby("bill_id").agg(n_sections_scored=("section_key", "size"), n_contested=("contested", "sum"),
@@ -3581,25 +3573,25 @@ def ch6_stage_frame(out=WORK):
     r["chamber_stage"] = r.chamber + ":" + r.stage_label
     prim = c[c.spec == "primary_product"].set_index("bill_id")
     twin = c[c.spec == "mention_twin"].set_index("bill_id")
-    f = r.merge(prim[["has_predictions", "has_contested", "n_sections_scored", "n_contested", "n_actors", "total_spend"] + CH6_STATIC + CH6_BARGAIN],
+    f = r.merge(prim[["has_predictions", "has_contested", "n_sections_scored", "n_contested", "n_actors", "total_spend"] + STAGE_STATIC_COLS + STAGE_BARGAINING_COLS],
                 left_on="bill_id", right_index=True, how="left")
-    f = f.merge(twin[CH6_STATIC + CH6_BARGAIN].add_suffix("__mention"), left_on="bill_id", right_index=True, how="left")
-    f["cluster"] = f.bill_id.map(lambda b: CH6_STAGE_CLUSTER.get(b, b))
-    f["in_primary_sample"] = f[CH6_STATIC + CH6_BARGAIN].notna().all(axis=1)
-    f["in_coverage_sample"] = f[CH6_STATIC + ["bdm_mean", "bdm_share_supporter", "bdm_margin"]].notna().all(axis=1)
-    f["in_mention_sample"] = f[[x + "__mention" for x in CH6_STATIC + CH6_BARGAIN]].notna().all(axis=1)
+    f = f.merge(twin[STAGE_STATIC_COLS + STAGE_BARGAINING_COLS].add_suffix("__mention"), left_on="bill_id", right_index=True, how="left")
+    f["cluster"] = f.bill_id.map(lambda b: STAGE_BILL_CLUSTERS.get(b, b))
+    f["in_primary_sample"] = f[STAGE_STATIC_COLS + STAGE_BARGAINING_COLS].notna().all(axis=1)
+    f["in_coverage_sample"] = f[STAGE_STATIC_COLS + ["bdm_mean", "bdm_share_supporter", "bdm_margin"]].notna().all(axis=1)
+    f["in_mention_sample"] = f[[x + "__mention" for x in STAGE_STATIC_COLS + STAGE_BARGAINING_COLS]].notna().all(axis=1)
     f["n_rows_bill_primary"] = f.groupby("bill_id").rollnumber.transform("size")
     f = f.sort_values(["bill_id", "vote_date", "chamber", "rollnumber"]).reset_index(drop=True)
     f.insert(0, "row_id", np.arange(len(f)))
     f.to_csv(out / "ch6_stage_votes_frame.csv", index=False)
 
 
-CH8_CF_WINDOWS = ["pre_origin", "trailing", "post", "undated"]
-CH8_E1_COLS = ["bill_id", "congress", "decisive_chamber", "client_name", "icpsr", "cand_id", "bioname", "transaction_type", "window",
+MONEY_WINDOWS = ["pre_origin", "trailing", "post", "undated"]
+MONEY_RECIPIENT_COLS = ["bill_id", "congress", "decisive_chamber", "client_name", "icpsr", "cand_id", "bioname", "transaction_type", "window",
                "amount_legacy", "amount_dedup", "n_transactions", "n_rows_legacy"]
 
 
-def ch8_dedup_cands(cands, wb):
+def money_dedup_candidates(cands, wb):
     keep = []
     cands = cands.assign(icpsr=cands.icpsr.astype(int))
     fec_first = (wb.drop_duplicates("CAND_ID").set_index("CAND_ID")["first"]
@@ -3620,39 +3612,39 @@ def ch8_dedup_cands(cands, wb):
     return pd.concat(keep, ignore_index=True) if keep else cands.iloc[0:0]
 
 
-def ch8_rmap_dedup(rmap, wb):
+def money_dedup_recipient_map(rmap, wb):
     out = []
     for s, g in rmap.groupby("cycle_file", sort=False):
         rows = g.loc[g.index.repeat(g.mult.astype(int)), ["icpsr", "bioname", "CAND_ID"]].reset_index(drop=True)
         if not len(rows):
             continue
-        dd = ch8_dedup_cands(rows, wb)
+        dd = money_dedup_candidates(rows, wb)
         out.append(dd[["CAND_ID", "icpsr", "bioname"]].assign(cycle_file=s, mult=1))
     return pd.concat(out, ignore_index=True) if out else rmap.iloc[0:0]
 
 
-def ch8_window(dt, origin, dec):
+def money_window(dt, origin, dec):
     return np.where(dt.isna(), "undated", np.where(dt < origin, "pre_origin", np.where(dt < dec, "trailing", "post")))
 
 
-def ch8_bill_cf(b, inp):
-    c = ch6_bill_chain(b, inp, inp["POS_ROSTER"])
+def money_bill(b, inp):
+    c = link_bill_chain(b, inp, inp["POS_ROSTER"])
     if c is None:
         return None
-    dec, basis = ch6_decisive_rollcall(b)
+    dec, basis = decisive_rollcall(b)
     origin = pd.Timestamp(year=2 * c["congress"] + 1787, month=1, day=3)
-    L = ch6_link_rows(c, c["rm_cor"])
+    L = link_rows(c, c["rm_cor"])
     f3 = L.groupby("actor").w.sum().rename("for_amount").reset_index().rename(columns={"actor": "client"}).assign(bill_id=b)
     if dec is None or not len(L):
         return None, f3, None
-    L["window"] = ch8_window(L["dt"], origin, dec["dt"])
+    L["window"] = money_window(L["dt"], origin, dec["dt"])
     g = L.groupby(["actor", "window"]).w.sum().unstack(fill_value=0.0)
-    for w in CH8_CF_WINDOWS:
+    for w in MONEY_WINDOWS:
         if w not in g:
             g[w] = 0.0
-    f2 = g.reset_index().rename(columns={"actor": "client"}).assign(bill_id=b)[["bill_id", "client"] + CH8_CF_WINDOWS]
-    Ld = ch6_link_rows(c, ch8_rmap_dedup(c["rm_cor"], c["wb"]))
-    Ld["window"] = ch8_window(Ld["dt"], origin, dec["dt"])
+    f2 = g.reset_index().rename(columns={"actor": "client"}).assign(bill_id=b)[["bill_id", "client"] + MONEY_WINDOWS]
+    Ld = link_rows(c, money_dedup_recipient_map(c["rm_cor"], c["wb"]))
+    Ld["window"] = money_window(Ld["dt"], origin, dec["dt"])
     k = ["actor", "icpsr", "CAND_ID", "bioname", "TRANSACTION_TP", "window"]
     a = L.groupby(k, sort=True).agg(amount=("w", "sum"), n=("mult", "sum")).reset_index()
     d = Ld.groupby(k, sort=True).agg(amount=("w", "sum"), n=("mult", "sum")).reset_index()
@@ -3664,24 +3656,20 @@ def ch8_bill_cf(b, inp):
     f4 = f4.rename(columns={"actor": "client_name", "CAND_ID": "cand_id", "TRANSACTION_TP": "transaction_type"})
     f4["bill_id"], f4["congress"], f4["decisive_chamber"] = b, c["congress"], dec.chamber
     f4["icpsr"] = f4.icpsr.astype(int)
-    return f2, f3, f4[CH8_E1_COLS]
+    return f2, f3, f4[MONEY_RECIPIENT_COLS]
 
 
-# USED IN CHAPTER 7 SECTION Political Resources and Participation
-# USED IN CHAPTER 7 SECTION Resources and Outcomes on a Common Scale
-# USED IN APPENDIX H SECTION Participation
-# USED IN APPENDIX H SECTION Common-Scale Resource Comparison
-# USED IN APPENDIX H SECTION Participation Equations and Spending Changes
-# USED IN APPENDIX H SECTION Committee Targeting
-def ch8_campaign_finance(out=WORK):
-    inp = ch6_link_inputs()
-    bills = sorted(ch6_sample_bills(), key=lambda b: (int(b.rsplit("-", 1)[1]), b))
+# USED IN CHAPTER 7, Table 7.1, Table 7.2, Table 7.8
+# USED IN APPENDIX H
+def campaign_finance(out=WORK):
+    inp = link_inputs()
+    bills = sorted(vote_sample_bills(), key=lambda b: (int(b.rsplit("-", 1)[1]), b))
     F2, F3, F4 = [], [], []
     for b in bills:
         sfx = set(cycle_suffixes(int(b.rsplit("-", 1)[1])))
         for k in [k for k in _CACHE if isinstance(k, tuple) and k[0] == "ch6_raw" and k[1] not in sfx]:
             del _CACHE[k]
-        r = ch8_bill_cf(b, inp)
+        r = money_bill(b, inp)
         if r is None:
             continue
         F3.append(r[1])
@@ -3690,14 +3678,14 @@ def ch8_campaign_finance(out=WORK):
             F4.append(r[2])
     pd.concat(F3, ignore_index=True).sort_values(["bill_id", "client"], kind="mergesort")[["bill_id", "client", "for_amount"]] \
         .to_csv(out / "campaign_finance_for_amount.csv", index=False)
-    pd.concat(F2, ignore_index=True).sort_values(["bill_id", "client"], kind="mergesort")[["bill_id", "client"] + CH8_CF_WINDOWS] \
+    pd.concat(F2, ignore_index=True).sort_values(["bill_id", "client"], kind="mergesort")[["bill_id", "client"] + MONEY_WINDOWS] \
         .to_csv(out / "campaign_finance_pre_origin.csv", index=False)
     pd.concat(F4, ignore_index=True).to_csv(out / "campaign_finance_recipients_pre_origin.csv", index=False)
 
 
-# USED IN CHAPTER 5 SECTION Actor Count and Spending
-# USED IN APPENDIX F SECTION Organized Disagreement
-def ch5_onset_capability(out=WORK):
+# USED IN CHAPTER 5
+# USED IN APPENDIX F
+def completed_capability(out=WORK):
     cc = pd.read_csv(WORK / "capability_completed.csv")
     for d in sorted((WORK / "coalitions").iterdir()):
         p = d / "client_capability_salience.csv"
@@ -3714,7 +3702,7 @@ def ch5_onset_capability(out=WORK):
         o.to_csv(out / "coalitions" / d.name / "client_capability_salience_completed.csv", index=False)
 
 
-# USED IN APPENDIX F SECTION Prediction Sensitivity to Salience
+# USED IN APPENDIX F
 def appf_common_predictions(out=WORK, procs=2, sections=None):
     d = pickle.load(open(WORK / "frames_actor_C2_final.pkl", "rb"))
     frames, kmap, cat = d["frames"], d["kmap"], d["cat"]
@@ -3727,10 +3715,10 @@ def appf_common_predictions(out=WORK, procs=2, sections=None):
         as_str(P[name][PRED_COLS]).sort_values(K).reset_index(drop=True).to_csv(out / f"predictions_actor_{name}_newstop_common.csv", index=False)
 
 
-CH6_PRODUCTS = {"appf_common": appf_common_predictions, "ch5_onset_capability": ch5_onset_capability, "ch6_vote_price": ch6_vote_price, "ch6_rollcalls": ch6_rollcalls,
-                "ch6_links": ch6_links, "ch6_final_positions": ch6_final_positions, "ch6_votes": ch6_votes, "ch6_stage_frame": ch6_stage_frame,
-                "ch8_campaign_finance": ch8_campaign_finance}
-PRODUCTS.update(CH6_PRODUCTS)
+VOTE_PRODUCTS = {"appf_common": appf_common_predictions, "completed_capability": completed_capability, "decisive_votes": decisive_votes, "stage_rollcalls": stage_rollcalls,
+                "contribution_links": contribution_links, "bdm_final_positions": bdm_final_positions, "vote_table": vote_table, "stage_votes": stage_votes,
+                "campaign_finance": campaign_finance}
+PRODUCTS.update(VOTE_PRODUCTS)
 
 
 RISK_ARMS = (("risk_100", 1.0), ("risk_050", 0.5), ("risk_200", 2.0))
@@ -3768,9 +3756,8 @@ def risk_one(key):
     return r
 
 
-# USED IN CHAPTER 6 SECTION Risk Orientation and Perception in H.R. 3684
-# USED IN CHAPTER 6 SECTION Risk Orientation and Perception Across the Sample
-# USED IN CHAPTER 7 SECTION Strategic Choices
+# USED IN CHAPTER 6
+# USED IN CHAPTER 7, Table 7.3
 def risk_fixed(out=WORK, procs=2, sections=None):
     C = contested_predictions(sections)
     R = contested_run(risk_one, C, procs)
@@ -3787,9 +3774,8 @@ def perceived_one(key):
                 perceived_label=band_call(o["point"]), offers_all=sum(a for a, _ in tally), offers_kept=sum(k for _, k in tally))
 
 
-# USED IN CHAPTER 6 SECTION Risk Orientation and Perception in H.R. 3684
-# USED IN CHAPTER 6 SECTION Risk Orientation and Perception Across the Sample
-# USED IN CHAPTER 7 SECTION Strategic Choices
+# USED IN CHAPTER 6
+# USED IN CHAPTER 7, Table 7.3
 def proposal_perceived(out=WORK, procs=2, sections=None):
     C = contested_predictions(sections)
     R = contested_run(perceived_one, C, procs)
@@ -3822,7 +3808,7 @@ def proposal_round_one(b, s, measure, keep=False):
     return r, pd.DataFrame(rows)
 
 
-# USED IN CHAPTER 6 SECTION Risk Orientation and Perception in H.R. 3684
+# USED IN CHAPTER 6
 def proposal_views(out=WORK, sections=None):
     note = []
     for s, m in PROPOSAL_VIEWS:
@@ -3839,9 +3825,10 @@ def proposal_views(out=WORK, sections=None):
 PRODUCTS.update({"risk_fixed": risk_fixed, "proposal_perceived": proposal_perceived, "proposal_views": proposal_views})
 
 
-# USED IN CHAPTER 6 SECTION When Changing an Actor’s Salience May Affect the Outcome
-# USED IN CHAPTER 7 SECTION Strategic Choices
-# USED IN CHAPTER 9 SECTION Choosing a Strategic Choice
+# USED IN CHAPTER 6
+# USED IN CHAPTER 7, Table 7.3
+# USED IN CHAPTER 9, Table 9.3
+# USED IN APPENDIX D, Table D.3
 def own_salience_pairs(pairs, procs=STRAT_PROCS):
     rows, tasks, where = [], [], []
     for p in pairs.itertuples(index=False):
@@ -3970,9 +3957,9 @@ def main():
             continue
         if name in ("appj_perturb", "appf_common", "risk_fixed", "proposal_perceived"):
             fn(procs=a.procs, sections=want)
-        elif name in ("ch3_all_contested", "ch5_stakes", "proposal_views"):
+        elif name in ("contested_conflict", "challenge_stakes", "proposal_views"):
             fn(sections=want)
-        elif name in ("ch3_whole_bill", "appj_jev"):
+        elif name in ("hr3684_all_pairs", "appj_jev"):
             fn(sections=None if want is None else {s for b, s in want if b == HR3684})
         else:
             fn()

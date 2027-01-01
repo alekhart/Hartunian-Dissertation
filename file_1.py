@@ -62,8 +62,7 @@ _EPS = 1e-12
 VV = DATA / "voteview"
 
 
-# USED IN CHAPTER 4 SECTION The Deviation Index
-# USED IN CHAPTER 4 SECTION The Ninety Bill Sample
+# USED IN CHAPTER 4, Table 4.4
 def scan_filing_counts():
     billre = re.compile(r"\b([a-z]+)(\d+)-(\d+)\b")
     seen = defaultdict(set)
@@ -195,7 +194,7 @@ def universe_load(with_votes=True):
     return u, rc, memc, votes
 
 
-# USED IN CHAPTER 4 SECTION Congressional Votes and The Bill Population
+# USED IN CHAPTER 4, Table 4.1, Table 4.2, Table 4.3
 def universe_features():
     u, rc, memc, votes = universe_load()
     rows = []
@@ -305,7 +304,7 @@ def _vt(q):
     return "other"
 
 
-# USED IN CHAPTER 4 SECTION Congressional Votes and The Bill Population
+# USED IN CHAPTER 4, Table 4.3
 def failed_pool():
     rc = pd.read_csv(VV / "HSall_rollcalls.csv", low_memory=False)
     rc = rc[rc.congress.isin(CONGRESSES) & rc.bill_number.notna()].copy()
@@ -515,9 +514,8 @@ def _metrics(p, y):
     }
 
 
-# USED IN CHAPTER 4 SECTION The Final Model
-# USED IN CHAPTER 4 SECTION The Deviation Index
-# USED IN APPENDIX D SECTION Vote Filter and Deviation Index
+# USED IN CHAPTER 4, Table 4.3, Table 4.4, Figure 4.3
+# USED IN APPENDIX D
 def deviation_index(fp):
     T = _member_tables()
     vg = _vote_loader()
@@ -608,8 +606,7 @@ def draw_order(fp, counts, dev):
     return order
 
 
-# USED IN CHAPTER 4 SECTION The Deviation Index
-# USED IN CHAPTER 4 SECTION The Ninety Bill Sample
+# USED IN CHAPTER 4, Table 4.4, Table 4.5, Table 4.6
 def select_bills(order, dead):
     rows = []
     for cat, k in TARGET.items():
@@ -913,8 +910,7 @@ def companion_votes():
     return pd.DataFrame(rows)
 
 
-# USED IN CHAPTER 4 SECTION Bill Categories
-# USED IN CHAPTER 4 SECTION The Deviation Index
+# USED IN CHAPTER 4, Table 4.4, Figure 4.2
 def final_vote_categories(fp):
     dev = pd.read_csv(WORK / "deviation_index.csv")
     uf = pd.read_csv(WORK / "universe_features.csv")
@@ -1026,8 +1022,8 @@ def tl_rc_kind(q):
     return "other"
 
 
-# USED IN CHAPTER 7 SECTION Performance across earlier and later bills
-# USED IN APPENDIX H SECTION Performance Across Periods and Alternative Partitions
+# USED IN CHAPTER 7
+# USED IN APPENDIX H, Table H.2
 def terminal_dates(bl, fp):
     bills = list(bl.bill_id)
     vrows = []
@@ -2168,7 +2164,7 @@ def _wrap(text, cols=WRAP_COLS):
     return "\n".join(out)
 
 
-# USED IN CHAPTER 5 SECTION Deriving Position Data
+# USED IN CHAPTER 5
 def user_message(rec):
     if rec.get("chunk_plan"):
         by_id = {d["client"]: d for d in rec["items"]}
@@ -2238,8 +2234,8 @@ def print_path(bill, version, fmt):
     return PRINTS / bill / f"{version}.{fmt}"
 
 
-# USED IN CHAPTER 5 SECTION Classifying Section Outcomes
-# USED IN APPENDIX B SECTION Legislative Text Preparation
+# USED IN CHAPTER 5
+# USED IN APPENDIX B
 def stage_outcomes(old, new, pm, bills_all, bills90):
     b0 = regenerate(bills_all, old)
     f1, e1, s1 = regenerate_renum(bills90, old, fix=True, survey_added=True)
@@ -2291,8 +2287,8 @@ def stage_outcomes(old, new, pm, bills_all, bills90):
     return T[~drop].reset_index(drop=True)
 
 
-# USED IN CHAPTER 5 SECTION Classifying Section Outcomes
-# USED IN APPENDIX J SECTION Width of the Neutral Band
+# USED IN CHAPTER 5
+# USED IN APPENDIX J, Table J.7
 def stage_outcome_bands(old, new, pm, bills_all, bills90):
     global WORDCOUNT_BAND_HI, WORDCOUNT_BAND_LO
     out = {}
@@ -2314,8 +2310,7 @@ def keyword_links(b):
     return int(m.values.sum()) if len(m) else 0
 
 
-# USED IN CHAPTER 5 SECTION Section Linkage
-# USED IN CHAPTER 5 SECTION Data, Actor Links, and Section Outcomes
+# USED IN CHAPTER 5, Table 5.1, Table 5.2
 def stage_links(sec, bills):
     _CACHE["sections"] = sec
     mats, rules, kw = {}, {}, {}
@@ -2348,9 +2343,8 @@ def stake_long(mat):
     return s[["client_name", "section_key"]]
 
 
-# USED IN CHAPTER 5 SECTION Deriving Position Data
-# USED IN CHAPTER 5 SECTION Data, Actor Links, and Section Outcomes
-# USED IN APPENDIX A SECTION Sources, Access, and Data Use
+# USED IN CHAPTER 5, Table 5.1, Figure 5.4
+# USED IN APPENDIX A, Table A.1
 def readings_in_force(b, v4b, SRC):
     cur = old_readings(v4b, b)
     if cur is None:
@@ -2552,9 +2546,9 @@ def recut_bills(pm, old, cv, bills90, v4b):
     return sorted({b for b in changed if has_usable_position(b, v4b)} | hand)
 
 
-# USED IN CHAPTER 4 SECTION The Ninety Bill Sample
-# USED IN CHAPTER 5 SECTION Data, Actor Links, and Section Outcomes
-# USED IN APPENDIX B SECTION Legislative Text Preparation
+# USED IN CHAPTER 4, Table 4.6
+# USED IN CHAPTER 5, Table 5.1
+# USED IN APPENDIX B
 def stage_sections_corrected(pm, old, cv):
     crows = []
     for b in AFFECTED:
@@ -2603,7 +2597,7 @@ def parse_answers(folder):
     return parse_folder(DATA / "answers" / folder)
 
 
-# USED IN APPENDIX J SECTION Consistency Across Repeated Readings
+# USED IN APPENDIX J, Table J.8
 def parse_rereads():
     out = []
     for d in sorted((DATA / "answers" / "rereads").iterdir()):
@@ -2641,7 +2635,7 @@ def jev_cls(position, unclear):
     return "support" if position >= .55 else "oppose" if position <= .45 else "mid"
 
 
-# USED IN APPENDIX A SECTION Sources, Access, and Data Use
+# USED IN APPENDIX A, Table A.1
 def parse_jev():
     rows = []
     for stage in sorted(p.name for p in (DATA / "answers" / "jev").iterdir()):
@@ -2709,7 +2703,7 @@ def main():
     for b, m in mats.items():
         m.to_parquet(WORK / "links" / f"{b}.parquet")
     pd.DataFrame({"bill_id": list(rules), "rule": list(rules.values()), "keyword_links": [kw[b] for b in rules]}).to_csv(WORK / "link_rules.csv", index=False)
-    # USED IN CHAPTER 5 SECTION Section Linkage
+    # USED IN CHAPTER 5
     for k in LINK_K_SENSITIVITY:
         (WORK / f"links_k{k}").mkdir(exist_ok=True)
         for b in bills90:
@@ -2762,7 +2756,7 @@ def main():
     P = pd.concat(pos_rows, ignore_index=True)[["bill_id"] + PC + ["reading"]]
     P.to_parquet(WORK / "positions.parquet", index=False)
     print(f"positions: {len(P):,} actor-Section positions on {P[K].drop_duplicates().shape[0]:,} Sections of {P.bill_id.nunique()} bills, {time.time() - t0:.0f}s", flush=True)
-    # USED IN APPENDIX A SECTION Sources, Access, and Data Use
+    # USED IN APPENDIX A, Table A.1
     records_frame(v4b[CASE_STUDY]).to_csv(WORK / f"readings_{CASE_STUDY}.csv", index=False)
     parse_rereads().to_csv(WORK / "rereads.csv", index=False)
     J = parse_jev()
